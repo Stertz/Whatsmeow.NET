@@ -24,6 +24,36 @@ type groupInfo struct {
 	IsLocked     bool               `json:"isLocked"`
 	IsAnnounce   bool               `json:"isAnnounce"`
 	Participants []groupParticipant `json:"participants"`
+	Details      groupDetails       `json:"details"`
+}
+
+type groupDetails struct {
+	OwnerJID                      string    `json:"ownerJid"`
+	OwnerPN                       string    `json:"ownerPhoneNumber"`
+	NameSetAt                     time.Time `json:"nameSetAt"`
+	NameSetBy                     string    `json:"nameSetBy"`
+	NameSetByPN                   string    `json:"nameSetByPhoneNumber"`
+	TopicID                       string    `json:"topicId"`
+	TopicSetAt                    time.Time `json:"topicSetAt"`
+	TopicSetBy                    string    `json:"topicSetBy"`
+	TopicSetByPN                  string    `json:"topicSetByPhoneNumber"`
+	TopicDeleted                  bool      `json:"topicDeleted"`
+	AnnounceVersionID             string    `json:"announceVersionId"`
+	IsEphemeral                   bool      `json:"isEphemeral"`
+	DisappearingTimer             uint32    `json:"disappearingTimer"`
+	IsIncognito                   bool      `json:"isIncognito"`
+	IsParent                      bool      `json:"isParent"`
+	DefaultMembershipApprovalMode string    `json:"defaultMembershipApprovalMode"`
+	LinkedParentJID               string    `json:"linkedParentJid"`
+	IsDefaultSubGroup             bool      `json:"isDefaultSubGroup"`
+	IsJoinApprovalRequired        bool      `json:"isJoinApprovalRequired"`
+	AddressingMode                string    `json:"addressingMode"`
+	GroupCreated                  time.Time `json:"groupCreated"`
+	CreatorCountryCode            string    `json:"creatorCountryCode"`
+	ParticipantVersionID          string    `json:"participantVersionId"`
+	ParticipantCount              int       `json:"participantCount"`
+	MemberAddMode                 string    `json:"memberAddMode"`
+	Suspended                     bool      `json:"suspended"`
 }
 
 type groupParticipant struct {
@@ -96,7 +126,38 @@ func (b *bridge) getGroupInfo(w http.ResponseWriter, r *http.Request) {
 }
 
 func mapGroup(group *types.GroupInfo) groupInfo {
-	return groupInfo{group.JID.String(), group.Name, group.Topic, group.IsLocked, group.IsAnnounce, mapGroupParticipants(group.Participants)}
+	return groupInfo{
+		JID: group.JID.String(), Name: group.Name, Topic: group.Topic,
+		IsLocked: group.IsLocked, IsAnnounce: group.IsAnnounce, Participants: mapGroupParticipants(group.Participants),
+		Details: groupDetails{
+			OwnerJID:                      group.OwnerJID.String(),
+			OwnerPN:                       group.OwnerPN.String(),
+			NameSetAt:                     group.NameSetAt.UTC(),
+			NameSetBy:                     group.NameSetBy.String(),
+			NameSetByPN:                   group.NameSetByPN.String(),
+			TopicID:                       group.TopicID,
+			TopicSetAt:                    group.TopicSetAt.UTC(),
+			TopicSetBy:                    group.TopicSetBy.String(),
+			TopicSetByPN:                  group.TopicSetByPN.String(),
+			TopicDeleted:                  group.TopicDeleted,
+			AnnounceVersionID:             group.AnnounceVersionID,
+			IsEphemeral:                   group.IsEphemeral,
+			DisappearingTimer:             group.DisappearingTimer,
+			IsIncognito:                   group.IsIncognito,
+			IsParent:                      group.IsParent,
+			DefaultMembershipApprovalMode: group.DefaultMembershipApprovalMode,
+			LinkedParentJID:               group.LinkedParentJID.String(),
+			IsDefaultSubGroup:             group.IsDefaultSubGroup,
+			IsJoinApprovalRequired:        group.IsJoinApprovalRequired,
+			AddressingMode:                string(group.AddressingMode),
+			GroupCreated:                  group.GroupCreated.UTC(),
+			CreatorCountryCode:            group.CreatorCountryCode,
+			ParticipantVersionID:          group.ParticipantVersionID,
+			ParticipantCount:              group.ParticipantCount,
+			MemberAddMode:                 string(group.MemberAddMode),
+			Suspended:                     group.Suspended,
+		},
+	}
 }
 
 func mapGroupParticipants(members []types.GroupParticipant) []groupParticipant {

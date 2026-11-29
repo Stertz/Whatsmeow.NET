@@ -24,9 +24,13 @@ The Go bridge pins [Whatsmeow commit c88388f983b4](https://github.com/tulir/what
 | `GetGroupRequestParticipantsAsync`, `UpdateGroupRequestParticipantsAsync` | `GetGroupRequestParticipants`, `UpdateGroupRequestParticipants` | Lists, approves, and rejects group join requests. |
 | `UpdateGroupParticipantsAsync` | `UpdateGroupParticipants` | Adds, removes, promotes, or demotes participants and returns per-member outcomes. |
 | `GetSubGroupsAsync`, `GetLinkedGroupsParticipantsAsync` | `GetSubGroups`, `GetLinkedGroupsParticipants` | Lists a community's subgroups and linked participant JIDs. |
+| `CreateGroupAsync` | `CreateGroup` | Creates a group, a community, or a linked subgroup and reads the resulting metadata. |
+| `SetGroupPhotoAsync` | `SetGroupPhoto` | Updates the photo with up to 4 MiB or removes it with null. |
+| `GetGroupInfoFromLinkAsync`, `GetGroupInfoFromInviteAsync` | `GetGroupInfoFromLink`, `GetGroupInfoFromInvite` | Resolves a link or an invite message into group metadata. |
+| `JoinGroupWithInviteAsync` | `JoinGroupWithInvite` | Accepts a WhatsApp group invitation message. |
 
 Connection and send operations can return HTTP 409 while another bridge operation is in progress. A timeout, cancellation, or upstream error can leave a send outcome uncertain. Reconcile the outcome before submitting that message again.
 
 Text streams deliver events while the subscription is active. Reopen the stream after an unexpected end or a slow-consumer overrun. The bridge keeps no replay history for a subscriber. Use the chat JID and message ID to deduplicate events in your application.
 
-Media downloads, additional attachment types, group creation, and additional WhatsApp events are future API slices.
+Media downloads, additional attachment types, and additional WhatsApp events are future API slices.

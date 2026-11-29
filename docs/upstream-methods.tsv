@@ -12,7 +12,7 @@ BuildRevoke	pending	-
 BuildUnavailableMessageRequest	pending	-
 Connect	partial	ConnectAsync
 ConnectContext	partial	ConnectAsync; PairWithQrAsync
-CreateGroup	pending	-
+CreateGroup	complete	CreateGroupAsync
 CreateNewsletter	pending	-
 DangerousInternals	pending	-
 DecryptComment	pending	-
@@ -44,12 +44,12 @@ GetBotListV2	pending	-
 GetBotProfiles	pending	-
 GetBusinessProfile	pending	-
 GetContactQRLink	pending	-
-GetGroupInfo	partial	GetGroupInfoAsync
-GetGroupInfoFromInvite	pending	-
-GetGroupInfoFromLink	pending	-
+GetGroupInfo	complete	GetGroupInfoAsync
+GetGroupInfoFromInvite	complete	GetGroupInfoFromInviteAsync
+GetGroupInfoFromLink	complete	GetGroupInfoFromLinkAsync
 GetGroupInviteLink	complete	GetGroupInviteLinkAsync
 GetGroupRequestParticipants	complete	GetGroupRequestParticipantsAsync
-GetJoinedGroups	partial	GetJoinedGroupsAsync
+GetJoinedGroups	complete	GetJoinedGroupsAsync
 GetLinkedGroupsParticipants	complete	GetLinkedGroupsParticipantsAsync
 GetNewsletterInfo	pending	-
 GetNewsletterInfoWithInvite	pending	-
@@ -69,7 +69,7 @@ GetUserInfo	pending	-
 IsConnected	complete	GetStatusAsync
 IsLoggedIn	complete	GetStatusAsync
 IsOnWhatsApp	pending	-
-JoinGroupWithInvite	pending	-
+JoinGroupWithInvite	complete	JoinGroupWithInviteAsync
 JoinGroupWithLink	complete	JoinGroupWithLinkAsync
 LeaveGroup	complete	LeaveGroupAsync
 LinkGroup	complete	LinkGroupAsync
@@ -110,7 +110,7 @@ SetGroupJoinApprovalMode	complete	SetGroupJoinApprovalModeAsync
 SetGroupLocked	complete	SetGroupLockedAsync
 SetGroupMemberAddMode	complete	SetGroupMemberAddModeAsync
 SetGroupName	complete	SetGroupNameAsync
-SetGroupPhoto	pending	-
+SetGroupPhoto	partial	SetGroupPhotoAsync
 SetGroupTopic	complete	SetGroupTopicAsync
 SetMaxParallelRetryReceiptHandling	pending	-
 SetMediaHTTPClient	pending	-

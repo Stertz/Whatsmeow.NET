@@ -15,7 +15,10 @@ public sealed record WhatsAppGroup(
     [property: JsonRequired] string Topic,
     [property: JsonRequired] bool IsLocked,
     [property: JsonRequired] bool IsAnnounce,
-    [property: JsonRequired] WhatsAppGroupParticipant[] Participants);
+    [property: JsonRequired] WhatsAppGroupParticipant[] Participants)
+{
+    public WhatsAppGroupDetails? Details { get; init; }
+}
 
 public sealed record WhatsAppGroupParticipant(
     [property: JsonRequired] string Jid,

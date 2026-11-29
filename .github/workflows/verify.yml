@@ -61,7 +61,11 @@ jobs:
         shell: pwsh
         run: |
           $unformatted = gofmt -l sidecar
-          if ($LASTEXITCODE -ne 0 -or $unformatted) { throw "Go formatting check failed. $unformatted" }
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to check Go formatting.' }
+          if ($unformatted) {
+            gofmt -d sidecar
+            throw "Go formatting check failed. $unformatted"
+          }
           $race = @(if ($IsLinux) { '-race' })
           go -C sidecar test -mod=readonly @race ./...
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

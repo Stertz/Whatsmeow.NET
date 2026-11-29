@@ -194,6 +194,7 @@ func decode[T any](t *testing.T, response *httptest.ResponseRecorder) T {
 type fakeDevice struct {
 	fakeGroupAdministration
 	fakeGroupMembership
+	fakeGroupCreation
 	connected      bool
 	connectError   error
 	disconnects    int

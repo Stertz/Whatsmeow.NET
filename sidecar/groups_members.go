@@ -31,7 +31,7 @@ func (b *bridge) registerGroupMembership(routes *http.ServeMux) {
 
 func (b *bridge) setGroupTopic(w http.ResponseWriter, r *http.Request) {
 	var request struct {
-		Topic       *string `json:"topic"`
+		Topic      *string `json:"topic"`
 		PreviousID string  `json:"previousId"`
 		NewID      string  `json:"newId"`
 	}

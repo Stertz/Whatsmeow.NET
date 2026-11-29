@@ -17,16 +17,17 @@ public sealed partial class WhatsmeowClient
     /// <summary>Chooses who can add members to the group.</summary>
     public Task SetGroupMemberAddModeAsync(string groupJid, GroupMemberAddMode mode, CancellationToken cancellationToken = default)
     {
-        var value = mode switch
-        {
-            GroupMemberAddMode.Administrators => "admin_add",
-            GroupMemberAddMode.AllMembers => "all_member_add",
-            _ => throw new ArgumentOutOfRangeException(nameof(mode))
-        };
         return SendGroupCommandAsync(GroupPath("member-add-mode", groupJid),
-            JsonContent.Create(new GroupMemberAddModeRequest(value), WireJson.Default.GroupMemberAddModeRequest),
+            JsonContent.Create(new GroupMemberAddModeRequest(GroupMemberAddModeValue(mode)), WireJson.Default.GroupMemberAddModeRequest),
             cancellationToken);
     }
+
+    private static string GroupMemberAddModeValue(GroupMemberAddMode mode) => mode switch
+    {
+        GroupMemberAddMode.Administrators => "admin_add",
+        GroupMemberAddMode.AllMembers => "all_member_add",
+        _ => throw new ArgumentOutOfRangeException(nameof(mode))
+    };
 
     /// <summary>Lists pending requests to join the group.</summary>
     public Task<WhatsAppGroupJoinRequest[]> GetGroupRequestParticipantsAsync(string groupJid,
