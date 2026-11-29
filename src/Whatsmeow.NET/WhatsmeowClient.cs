@@ -7,7 +7,7 @@ using System.Text.Json.Serialization.Metadata;
 namespace Whatsmeow.NET;
 
 /// <summary>Calls a local, authenticated Whatsmeow bridge. Reuse the client across operations.</summary>
-public sealed class WhatsmeowClient : IDisposable
+public sealed partial class WhatsmeowClient : IDisposable
 {
     private readonly HttpClient _http;
     private readonly AuthenticationHeaderValue _authorization;
@@ -57,12 +57,9 @@ public sealed class WhatsmeowClient : IDisposable
         ReadAsync(HttpMethod.Get, "v1/groups", null, WireJson.Default.WhatsAppGroupArray, cancellationToken);
 
     /// <summary>Reads metadata and participants for a group JID.</summary>
-    public Task<WhatsAppGroup> GetGroupInfoAsync(string groupJid, CancellationToken cancellationToken = default)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(groupJid);
-        return ReadAsync(HttpMethod.Get, "v1/groups/info?jid=" + Uri.EscapeDataString(groupJid),
+    public Task<WhatsAppGroup> GetGroupInfoAsync(string groupJid, CancellationToken cancellationToken = default) =>
+        ReadAsync(HttpMethod.Get, GroupPath("info", groupJid),
             null, WireJson.Default.WhatsAppGroup, cancellationToken);
-    }
 
     /// <summary>Streams QR values to render locally and a final pairing outcome.</summary>
     public async IAsyncEnumerable<PairingUpdate> PairWithQrAsync(

@@ -21,6 +21,11 @@ public sealed record SentMessage([property: JsonRequired] string Id, [property: 
 
 internal sealed record SendTextRequest(string Recipient, string Text);
 internal sealed record SendImageRequest(string Recipient, byte[] Image, string? Caption);
+internal sealed record GroupTextRequest(string Value);
+internal sealed record GroupFlagRequest(bool Enabled);
+internal sealed record GroupLinkRequest(string ChildJid);
+internal sealed record GroupInviteLinkRequest(bool Reset);
+internal sealed record GroupJoinLinkRequest(string Invite);
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(ConnectionStatus))]
@@ -28,6 +33,12 @@ internal sealed record SendImageRequest(string Recipient, byte[] Image, string? 
 [JsonSerializable(typeof(SentMessage))]
 [JsonSerializable(typeof(SendTextRequest))]
 [JsonSerializable(typeof(SendImageRequest))]
+[JsonSerializable(typeof(GroupTextRequest))]
+[JsonSerializable(typeof(GroupFlagRequest))]
+[JsonSerializable(typeof(GroupLinkRequest))]
+[JsonSerializable(typeof(GroupInviteLinkRequest))]
+[JsonSerializable(typeof(GroupJoinLinkRequest))]
+[JsonSerializable(typeof(string))]
 [JsonSerializable(typeof(WhatsAppContact[]))]
 [JsonSerializable(typeof(WhatsAppGroup[]))]
 [JsonSerializable(typeof(ReceivedTextMessage))]

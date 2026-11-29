@@ -31,6 +31,7 @@ type bridge struct {
 }
 
 type bridgeDevice interface {
+	groupAdministration
 	ConnectContext(context.Context) error
 	Disconnect()
 	IsConnected() bool
@@ -97,6 +98,7 @@ func (b *bridge) routes(token string) http.Handler {
 	routes.HandleFunc("GET /v1/contacts", b.getContacts)
 	routes.HandleFunc("GET /v1/groups", b.getJoinedGroups)
 	routes.HandleFunc("GET /v1/groups/info", b.getGroupInfo)
+	b.registerGroupAdministration(routes)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/events/messages/text", b.watchTextMessages)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -197,7 +199,7 @@ func (b *bridge) sendText(w http.ResponseWriter, r *http.Request) {
 		Recipient string `json:"recipient"`
 		Text      string `json:"text"`
 	}
-	if !decodeSendRequest(w, r, 65536, &request) {
+	if !decodeRequest(w, r, 65536, &request) {
 		return
 	}
 
@@ -215,11 +217,11 @@ func (b *bridge) sendText(w http.ResponseWriter, r *http.Request) {
 	b.sendPayload(ctx, w, jid, &waE2E.Message{Conversation: proto.String(request.Text)})
 }
 
-func decodeSendRequest(w http.ResponseWriter, r *http.Request, maxBytes int64, result any) bool {
+func decodeRequest(w http.ResponseWriter, r *http.Request, maxBytes int64, result any) bool {
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBytes))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(result); err != nil {
-		http.Error(w, "Expected a message request.", http.StatusBadRequest)
+		http.Error(w, "Expected a JSON request.", http.StatusBadRequest)
 		return false
 	}
 	if err := decoder.Decode(new(json.RawMessage)); err != io.EOF {

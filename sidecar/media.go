@@ -19,7 +19,7 @@ func (b *bridge) sendImage(w http.ResponseWriter, r *http.Request) {
 		Image     []byte `json:"image"`
 		Caption   string `json:"caption"`
 	}
-	if !decodeSendRequest(w, r, 6*1024*1024, &request) {
+	if !decodeRequest(w, r, 6*1024*1024, &request) {
 		return
 	}
 

@@ -2,6 +2,8 @@
 
 The Go bridge pins [Whatsmeow commit c88388f983b4](https://github.com/tulir/whatsmeow/tree/c88388f983b4) in [go.mod](../sidecar/go.mod). The bridge serves one stored device on a versioned loopback HTTP interface. Use a dedicated state directory and port for each device.
 
+[The method inventory](upstream-methods.tsv) tracks all 136 exported methods of the pinned Go client. Complete entries expose the operation through a public .NET method. Partial entries expose a subset of input, output, or event behavior. Go tests compare the inventory to the pinned method set.
+
 | .NET operation | Upstream operation | Current behavior |
 | --- | --- | --- |
 | `GetStatusAsync` | `IsConnected`, `IsLoggedIn` | Returns the bridge's view of the current connection and pairing state. |
@@ -14,9 +16,13 @@ The Go bridge pins [Whatsmeow commit c88388f983b4](https://github.com/tulir/what
 | `GetContactsAsync` | `ContactStore.GetAllContacts` | Returns cached names for the paired device, even while disconnected. |
 | `GetJoinedGroupsAsync` | `GetJoinedGroups` | Lists groups for an authenticated device, with participants and basic settings. |
 | `GetGroupInfoAsync` | `GetGroupInfo` | Reads the metadata and participants of a group by JID. |
+| `SetGroupNameAsync`, `SetGroupDescriptionAsync` | `SetGroupName`, `SetGroupDescription` | Updates the group's name or description. |
+| `SetGroupLockedAsync`, `SetGroupAnnounceAsync`, `SetGroupJoinApprovalModeAsync` | `SetGroupLocked`, `SetGroupAnnounce`, `SetGroupJoinApprovalMode` | Updates metadata permissions, announcement mode, and join approval. |
+| `LinkGroupAsync`, `UnlinkGroupAsync` | `LinkGroup`, `UnlinkGroup` | Links or unlinks a subgroup and its parent community. |
+| `GetGroupInviteLinkAsync`, `JoinGroupWithLinkAsync`, `LeaveGroupAsync` | `GetGroupInviteLink`, `JoinGroupWithLink`, `LeaveGroup` | Reads or resets an invite link, joins by link or code, and leaves a group. |
 
 Connection and send operations can return HTTP 409 while another bridge operation is in progress. A timeout, cancellation, or upstream error can leave a send outcome uncertain. Reconcile the outcome before submitting that message again.
 
 Text streams deliver events while the subscription is active. Reopen the stream after an unexpected end or a slow-consumer overrun. The bridge keeps no replay history for a subscriber. Use the chat JID and message ID to deduplicate events in your application.
 
-Media downloads, additional attachment types, group mutations, and additional WhatsApp events are future API slices.
+Media downloads, additional attachment types, group membership administration, and additional WhatsApp events are future API slices.

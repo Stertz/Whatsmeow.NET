@@ -21,6 +21,8 @@ await RequireErrorAsync(() => client.GetContactsAsync(), HttpStatusCode.Conflict
 await RequireErrorAsync(() => client.GetJoinedGroupsAsync(), HttpStatusCode.Conflict);
 await RequireErrorAsync(() => client.GetGroupInfoAsync("12001@g.us"), HttpStatusCode.Conflict);
 await RequireErrorAsync(() => client.GetGroupInfoAsync("15550100@s.whatsapp.net"), HttpStatusCode.BadRequest);
+await RequireErrorAsync(() => client.SetGroupNameAsync("12001@g.us", "Local smoke group"), HttpStatusCode.Conflict);
+await RequireErrorAsync(() => client.GetGroupInviteLinkAsync("12001@g.us"), HttpStatusCode.Conflict);
 
 using var unauthorized = new WhatsmeowClient(endpoint, token[0] == '0' ? new string('1', 64) : new string('0', 64));
 await RequireErrorAsync(() => unauthorized.GetStatusAsync(), HttpStatusCode.Unauthorized);

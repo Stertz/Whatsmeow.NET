@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Whatsmeow.NET.Tests;
 
-public sealed class WhatsmeowClientTests
+public sealed partial class WhatsmeowClientTests
 {
     private static readonly Uri Endpoint = new("http://127.0.0.1:8765/");
     private static readonly string Token = new('a', 64);

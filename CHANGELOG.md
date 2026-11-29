@@ -6,4 +6,6 @@
 - Add the .NET 11 client and Go bridge for session status, QR pairing, connection management, and sending text messages.
 - Stream live text events and expose cached contacts, joined groups, and group details.
 - Add JPEG and PNG sending with optional captions.
+- Add group settings, community links, invite links, and group exit.
+- Track method parity against the pinned Whatsmeow client.
 - Add verification for a NuGet consumer in framework-dependent and Native AOT modes.

@@ -68,9 +68,8 @@ func (b *bridge) getJoinedGroups(w http.ResponseWriter, r *http.Request) {
 }
 
 func (b *bridge) getGroupInfo(w http.ResponseWriter, r *http.Request) {
-	jid, err := types.ParseJID(r.URL.Query().Get("jid"))
-	if err != nil || jid.User == "" || jid.Server != types.GroupServer {
-		http.Error(w, "Provide a group JID.", http.StatusBadRequest)
+	jid, ok := parseGroupJID(w, r.URL.Query().Get("jid"))
+	if !ok {
 		return
 	}
 	if !b.requireConnected(w) {
