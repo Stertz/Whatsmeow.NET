@@ -40,7 +40,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang zlib1g-dev
       - name: Restore and build
+        shell: pwsh
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           dotnet restore Whatsmeow.NET.slnx --locked-mode
           dotnet build Whatsmeow.NET.slnx -c Release --no-restore --warnaserror -p:ContinuousIntegrationBuild=true
       - name: Verify .NET formatting
@@ -60,7 +62,7 @@ jobs:
         run: |
           $unformatted = gofmt -l sidecar
           if ($LASTEXITCODE -ne 0 -or $unformatted) { throw "Go formatting check failed. $unformatted" }
-          $race = if ($IsLinux) { @('-race') } else { @() }
+          $race = @(if ($IsLinux) { '-race' })
           go -C sidecar test -mod=readonly @race ./...
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Pack the client and build the Go bridge
