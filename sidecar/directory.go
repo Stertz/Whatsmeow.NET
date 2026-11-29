@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"go.mau.fi/whatsmeow/types"
 )
@@ -26,9 +27,19 @@ type groupInfo struct {
 }
 
 type groupParticipant struct {
-	JID          string `json:"jid"`
-	IsAdmin      bool   `json:"isAdmin"`
-	IsSuperAdmin bool   `json:"isSuperAdmin"`
+	JID          string             `json:"jid"`
+	IsAdmin      bool               `json:"isAdmin"`
+	IsSuperAdmin bool               `json:"isSuperAdmin"`
+	PhoneNumber  string             `json:"phoneNumber"`
+	LID          string             `json:"lid"`
+	DisplayName  string             `json:"displayName"`
+	Error        int                `json:"error"`
+	AddRequest   *participantInvite `json:"addRequest,omitempty"`
+}
+
+type participantInvite struct {
+	Code       string    `json:"code"`
+	Expiration time.Time `json:"expiration"`
 }
 
 func (b *bridge) getContacts(w http.ResponseWriter, r *http.Request) {
@@ -85,11 +96,23 @@ func (b *bridge) getGroupInfo(w http.ResponseWriter, r *http.Request) {
 }
 
 func mapGroup(group *types.GroupInfo) groupInfo {
-	participants := make([]groupParticipant, 0, len(group.Participants))
-	for _, member := range group.Participants {
-		participants = append(participants, groupParticipant{member.JID.String(), member.IsAdmin, member.IsSuperAdmin})
+	return groupInfo{group.JID.String(), group.Name, group.Topic, group.IsLocked, group.IsAnnounce, mapGroupParticipants(group.Participants)}
+}
+
+func mapGroupParticipants(members []types.GroupParticipant) []groupParticipant {
+	participants := make([]groupParticipant, 0, len(members))
+	for _, member := range members {
+		participant := groupParticipant{
+			JID: member.JID.String(), IsAdmin: member.IsAdmin, IsSuperAdmin: member.IsSuperAdmin,
+			PhoneNumber: member.PhoneNumber.String(), LID: member.LID.String(),
+			DisplayName: member.DisplayName, Error: member.Error,
+		}
+		if member.AddRequest != nil {
+			participant.AddRequest = &participantInvite{member.AddRequest.Code, member.AddRequest.Expiration.UTC()}
+		}
+		participants = append(participants, participant)
 	}
-	return groupInfo{group.JID.String(), group.Name, group.Topic, group.IsLocked, group.IsAnnounce, participants}
+	return participants
 }
 
 func (b *bridge) requireConnected(w http.ResponseWriter) bool {

@@ -20,4 +20,11 @@ public sealed record WhatsAppGroup(
 public sealed record WhatsAppGroupParticipant(
     [property: JsonRequired] string Jid,
     [property: JsonRequired] bool IsAdmin,
-    [property: JsonRequired] bool IsSuperAdmin);
+    [property: JsonRequired] bool IsSuperAdmin)
+{
+    public string PhoneNumber { get; init; } = "";
+    public string Lid { get; init; } = "";
+    public string DisplayName { get; init; } = "";
+    public int Error { get; init; }
+    public WhatsAppParticipantInvite? AddRequest { get; init; }
+}

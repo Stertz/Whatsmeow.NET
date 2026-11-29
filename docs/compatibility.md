@@ -20,9 +20,13 @@ The Go bridge pins [Whatsmeow commit c88388f983b4](https://github.com/tulir/what
 | `SetGroupLockedAsync`, `SetGroupAnnounceAsync`, `SetGroupJoinApprovalModeAsync` | `SetGroupLocked`, `SetGroupAnnounce`, `SetGroupJoinApprovalMode` | Updates metadata permissions, announcement mode, and join approval. |
 | `LinkGroupAsync`, `UnlinkGroupAsync` | `LinkGroup`, `UnlinkGroup` | Links or unlinks a subgroup and its parent community. |
 | `GetGroupInviteLinkAsync`, `JoinGroupWithLinkAsync`, `LeaveGroupAsync` | `GetGroupInviteLink`, `JoinGroupWithLink`, `LeaveGroup` | Reads or resets an invite link, joins by link or code, and leaves a group. |
+| `SetGroupTopicAsync`, `SetGroupMemberAddModeAsync` | `SetGroupTopic`, `SetGroupMemberAddMode` | Updates the topic and chooses who may add group members. |
+| `GetGroupRequestParticipantsAsync`, `UpdateGroupRequestParticipantsAsync` | `GetGroupRequestParticipants`, `UpdateGroupRequestParticipants` | Lists, approves, and rejects group join requests. |
+| `UpdateGroupParticipantsAsync` | `UpdateGroupParticipants` | Adds, removes, promotes, or demotes participants and returns per-member outcomes. |
+| `GetSubGroupsAsync`, `GetLinkedGroupsParticipantsAsync` | `GetSubGroups`, `GetLinkedGroupsParticipants` | Lists a community's subgroups and linked participant JIDs. |
 
 Connection and send operations can return HTTP 409 while another bridge operation is in progress. A timeout, cancellation, or upstream error can leave a send outcome uncertain. Reconcile the outcome before submitting that message again.
 
 Text streams deliver events while the subscription is active. Reopen the stream after an unexpected end or a slow-consumer overrun. The bridge keeps no replay history for a subscriber. Use the chat JID and message ID to deduplicate events in your application.
 
-Media downloads, additional attachment types, group membership administration, and additional WhatsApp events are future API slices.
+Media downloads, additional attachment types, group creation, and additional WhatsApp events are future API slices.

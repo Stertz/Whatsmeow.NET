@@ -64,7 +64,7 @@ func TestGroupQueriesMapDataAndValidateJID(t *testing.T) {
 	}
 	group := decode[groupInfo](t, info)
 	if group.JID != jid.String() || group.Name != "Example" || group.Topic != "Testing" || !group.IsLocked || group.IsAnnounce ||
-		len(group.Participants) != 1 || group.Participants[0] != (groupParticipant{member.String(), true, false}) {
+		len(group.Participants) != 1 || group.Participants[0] != (groupParticipant{JID: member.String(), IsAdmin: true}) {
 		t.Fatalf("unexpected group details: %+v", group)
 	}
 

@@ -48,9 +48,9 @@ GetGroupInfo	partial	GetGroupInfoAsync
 GetGroupInfoFromInvite	pending	-
 GetGroupInfoFromLink	pending	-
 GetGroupInviteLink	complete	GetGroupInviteLinkAsync
-GetGroupRequestParticipants	pending	-
+GetGroupRequestParticipants	complete	GetGroupRequestParticipantsAsync
 GetJoinedGroups	partial	GetJoinedGroupsAsync
-GetLinkedGroupsParticipants	pending	-
+GetLinkedGroupsParticipants	complete	GetLinkedGroupsParticipantsAsync
 GetNewsletterInfo	pending	-
 GetNewsletterInfoWithInvite	pending	-
 GetNewsletterMessageUpdates	pending	-
@@ -61,7 +61,7 @@ GetProfilePictureInfo	pending	-
 GetQRChannel	partial	PairWithQrAsync
 GetServerPushNotificationConfig	pending	-
 GetStatusPrivacy	pending	-
-GetSubGroups	pending	-
+GetSubGroups	complete	GetSubGroupsAsync
 GetSubscribedNewsletters	pending	-
 GetUserDevices	pending	-
 GetUserDevicesContext	pending	-
@@ -108,10 +108,10 @@ SetGroupAnnounce	complete	SetGroupAnnounceAsync
 SetGroupDescription	complete	SetGroupDescriptionAsync
 SetGroupJoinApprovalMode	complete	SetGroupJoinApprovalModeAsync
 SetGroupLocked	complete	SetGroupLockedAsync
-SetGroupMemberAddMode	pending	-
+SetGroupMemberAddMode	complete	SetGroupMemberAddModeAsync
 SetGroupName	complete	SetGroupNameAsync
 SetGroupPhoto	pending	-
-SetGroupTopic	pending	-
+SetGroupTopic	complete	SetGroupTopicAsync
 SetMaxParallelRetryReceiptHandling	pending	-
 SetMediaHTTPClient	pending	-
 SetPassive	pending	-
@@ -128,8 +128,8 @@ TryFetchPrivacySettings	pending	-
 UnfollowNewsletter	pending	-
 UnlinkGroup	complete	UnlinkGroupAsync
 UpdateBlocklist	pending	-
-UpdateGroupParticipants	pending	-
-UpdateGroupRequestParticipants	pending	-
+UpdateGroupParticipants	complete	UpdateGroupParticipantsAsync
+UpdateGroupRequestParticipants	complete	UpdateGroupRequestParticipantsAsync
 Upload	partial	SendImageAsync
 UploadNewsletter	pending	-
 UploadNewsletterReader	pending	-

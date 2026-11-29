@@ -26,6 +26,9 @@ internal sealed record GroupFlagRequest(bool Enabled);
 internal sealed record GroupLinkRequest(string ChildJid);
 internal sealed record GroupInviteLinkRequest(bool Reset);
 internal sealed record GroupJoinLinkRequest(string Invite);
+internal sealed record GroupTopicRequest(string Topic, string PreviousId, string NewId);
+internal sealed record GroupMemberAddModeRequest(string Mode);
+internal sealed record GroupParticipantsRequest(string[] Participants, string Action);
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(ConnectionStatus))]
@@ -38,6 +41,13 @@ internal sealed record GroupJoinLinkRequest(string Invite);
 [JsonSerializable(typeof(GroupLinkRequest))]
 [JsonSerializable(typeof(GroupInviteLinkRequest))]
 [JsonSerializable(typeof(GroupJoinLinkRequest))]
+[JsonSerializable(typeof(GroupTopicRequest))]
+[JsonSerializable(typeof(GroupMemberAddModeRequest))]
+[JsonSerializable(typeof(GroupParticipantsRequest))]
+[JsonSerializable(typeof(WhatsAppGroupJoinRequest[]))]
+[JsonSerializable(typeof(WhatsAppGroupParticipant[]))]
+[JsonSerializable(typeof(WhatsAppSubgroup[]))]
+[JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(string))]
 [JsonSerializable(typeof(WhatsAppContact[]))]
 [JsonSerializable(typeof(WhatsAppGroup[]))]
