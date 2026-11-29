@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Whatsmeow.NET/Whatsmeow.NET.csproj" />
+  <Project Path="tests/Whatsmeow.NET.Tests/Whatsmeow.NET.Tests.csproj" />
+  <Project Path="samples/Whatsmeow.NET.Sample/Whatsmeow.NET.Sample.csproj" />
+</Solution>

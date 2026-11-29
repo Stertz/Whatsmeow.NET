@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" PrivateAssets="all" />
+    <PackageReference Include="xunit.v3.mtp-v2" PrivateAssets="all" />
+    <ProjectReference Include="../../src/Whatsmeow.NET/Whatsmeow.NET.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

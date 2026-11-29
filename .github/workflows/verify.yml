@@ -1,0 +1,86 @@
+name: Verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      package-version:
+        type: string
+        default: '0.1.0'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      PACKAGE_VERSION: ${{ inputs.package-version || '0.1.0' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-go@v7
+        id: go-toolchain
+        with:
+          go-version-file: sidecar/go.mod
+          cache-dependency-path: sidecar/go.sum
+      - name: Install Linux Native AOT prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang zlib1g-dev
+      - name: Restore and build
+        run: |
+          dotnet restore Whatsmeow.NET.slnx --locked-mode
+          dotnet build Whatsmeow.NET.slnx -c Release --no-restore --warnaserror -p:ContinuousIntegrationBuild=true
+      - name: Verify .NET formatting
+        run: dotnet format Whatsmeow.NET.slnx --no-restore --verify-no-changes
+      - name: Run .NET tests and enforce coverage
+        shell: pwsh
+        run: ./scripts/Test-Coverage.ps1
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ runner.os }}
+          path: artifacts/coverage/*.cobertura.xml
+      - name: Verify Go formatting and run the Go tests
+        if: ${{ !cancelled() && steps.go-toolchain.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $unformatted = gofmt -l sidecar
+          if ($LASTEXITCODE -ne 0 -or $unformatted) { throw "Go formatting check failed. $unformatted" }
+          $race = if ($IsLinux) { @('-race') } else { @() }
+          go -C sidecar test -mod=readonly @race ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Pack the client and build the Go bridge
+        shell: pwsh
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet pack src/Whatsmeow.NET -c Release --no-build -o artifacts/packages "-p:PackageVersion=$env:PACKAGE_VERSION"
+          New-Item -ItemType Directory -Force artifacts/bridge | Out-Null
+          $bridge = if ($IsWindows) { 'whatsmeow-bridge.exe' } else { 'whatsmeow-bridge' }
+          go -C sidecar build -mod=readonly -o "../artifacts/bridge/$bridge" .
+      - name: Exercise the installed package from JIT and AOT consumers
+        shell: pwsh
+        run: |
+          $bridge = if ($IsWindows) { 'whatsmeow-bridge.exe' } else { 'whatsmeow-bridge' }
+          ./scripts/Test-Package.ps1 -PackageDirectory artifacts/packages -PackageVersion $env:PACKAGE_VERSION -Bridge "artifacts/bridge/$bridge"
+      - name: Save the verified NuGet package
+        uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ runner.os }}
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error
