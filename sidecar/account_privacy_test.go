@@ -116,7 +116,9 @@ type fakeAccountPrivacy struct {
 	changeBlocklist func(types.JID, events.BlocklistChangeAction, string)
 }
 
-func (f *fakeAccountPrivacy) GetPrivacySettings(context.Context) types.PrivacySettings { return f.settings }
+func (f *fakeAccountPrivacy) GetPrivacySettings(context.Context) types.PrivacySettings {
+	return f.settings
+}
 
 func (f *fakeAccountPrivacy) TryFetchPrivacySettings(_ context.Context, ignoreCache bool) (*types.PrivacySettings, error) {
 	f.fetch(ignoreCache)
@@ -128,7 +130,9 @@ func (f *fakeAccountPrivacy) SetPrivacySetting(_ context.Context, name types.Pri
 	return f.settings, nil
 }
 
-func (f *fakeAccountPrivacy) GetStatusPrivacy(context.Context) ([]types.StatusPrivacy, error) { return f.status, nil }
+func (f *fakeAccountPrivacy) GetStatusPrivacy(context.Context) ([]types.StatusPrivacy, error) {
+	return f.status, nil
+}
 
 func (f *fakeAccountPrivacy) GetBlocklist(_ context.Context, hash string) (*types.Blocklist, error) {
 	return f.readBlocklist(hash), nil
