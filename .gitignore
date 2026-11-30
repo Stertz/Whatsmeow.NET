@@ -11,5 +11,6 @@ TestResults/
 *.sqlite-*
 .env
 packages.aot.lock.json
+sidecar/bridge
 sidecar/whatsmeow-bridge
 sidecar/whatsmeow-bridge.exe

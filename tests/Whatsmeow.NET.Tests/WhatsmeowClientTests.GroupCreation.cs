@@ -55,20 +55,20 @@ public sealed partial class WhatsmeowClientTests
     [Theory]
     [InlineData(false, "picture-id")]
     [InlineData(true, "remove")]
-    public async Task SetGroupPhoto_WritesImageOrExplicitNull(bool remove, string expected)
+    public async Task SetGroupPhoto_PutsBinaryImageOrDeletesPhoto(bool remove, string expected)
     {
         using var client = CreateClient(async (request, ct) =>
         {
             Assert.Equal("/v1/groups/photo?jid=12001%40g.us", request.RequestUri!.PathAndQuery);
-            using var payload = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
-            var avatar = payload.RootElement.GetProperty("avatar");
             if (remove)
             {
-                Assert.Equal(JsonValueKind.Null, avatar.ValueKind);
+                Assert.Equal(HttpMethod.Delete, request.Method);
+                Assert.Null(request.Content);
             }
             else
             {
-                Assert.Equal(new byte[] { 1, 2, 3 }, avatar.GetBytesFromBase64());
+                Assert.Equal(HttpMethod.Put, request.Method);
+                Assert.Equal(new byte[] { 1, 2, 3 }, await request.Content!.ReadAsByteArrayAsync(ct));
             }
 
             return Json(JsonSerializer.Serialize(expected));
@@ -77,6 +77,19 @@ public sealed partial class WhatsmeowClientTests
         var id = await client.SetGroupPhotoAsync("12001@g.us", remove ? null : [1, 2, 3], TestContext.Current.CancellationToken);
 
         Assert.Equal(expected, id);
+    }
+
+    [Fact]
+    public async Task SetGroupPhoto_LargeImage_IsSentWithoutClientLimit()
+    {
+        var image = new byte[5 * 1024 * 1024];
+        using var client = CreateClient(async (request, ct) =>
+        {
+            Assert.Equal(image.Length, (await request.Content!.ReadAsByteArrayAsync(ct)).Length);
+            return Json("\"picture-id\"");
+        });
+
+        Assert.Equal("picture-id", await client.SetGroupPhotoAsync("12001@g.us", image, TestContext.Current.CancellationToken));
     }
 
     [Fact]

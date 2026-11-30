@@ -197,17 +197,30 @@ type fakeDevice struct {
 	fakeGroupCreation
 	fakeActivity
 	fakeAccountPrivacy
+	fakeUpstream
+	fakeEventHandlers
 	connected      bool
 	connectError   error
+	connects       int
 	disconnects    int
+	connectContext context.Context
+	sendExtra      []whatsmeow.SendRequestExtra
 	updates        <-chan whatsmeow.QRChannelItem
+	qrError        error
 	send           func(context.Context, types.JID, *waE2E.Message) (whatsmeow.SendResponse, error)
 	upload         func(context.Context, []byte, whatsmeow.MediaType) (whatsmeow.UploadResponse, error)
 	groups         []*types.GroupInfo
 	groupRequested types.JID
 }
 
-func (f *fakeDevice) ConnectContext(context.Context) error {
+func (f *fakeDevice) Connect() error {
+	f.connects++
+	f.connected = f.connectError == nil
+	return f.connectError
+}
+
+func (f *fakeDevice) ConnectContext(ctx context.Context) error {
+	f.connectContext = ctx
 	f.connected = f.connectError == nil
 	return f.connectError
 }
@@ -221,11 +234,12 @@ func (f *fakeDevice) IsConnected() bool { return f.connected }
 func (f *fakeDevice) IsLoggedIn() bool  { return f.connected }
 
 func (f *fakeDevice) GetQRChannel(context.Context) (<-chan whatsmeow.QRChannelItem, error) {
-	return f.updates, nil
+	return f.updates, f.qrError
 }
 
 func (f *fakeDevice) SendMessage(
-	ctx context.Context, to types.JID, message *waE2E.Message, _ ...whatsmeow.SendRequestExtra,
+	ctx context.Context, to types.JID, message *waE2E.Message, extra ...whatsmeow.SendRequestExtra,
 ) (whatsmeow.SendResponse, error) {
+	f.sendExtra = extra
 	return f.send(ctx, to, message)
 }

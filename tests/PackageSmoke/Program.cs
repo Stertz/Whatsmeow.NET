@@ -17,6 +17,9 @@ await RequireErrorAsync(() => client.ConnectAsync(), HttpStatusCode.Conflict);
 await RequireErrorAsync(() => client.SendTextAsync("15550100@s.whatsapp.net", "test"), HttpStatusCode.Conflict);
 await RequireErrorAsync(() => client.SendImageAsync("15550100@s.whatsapp.net", [137, 80, 78, 71, 13, 10, 26, 10]),
     HttpStatusCode.Conflict);
+await RequireErrorAsync(() => client.SendMessageAsync("15550100@s.whatsapp.net", [10, 4, 116, 101, 115, 116]),
+    HttpStatusCode.Conflict);
+await RequireErrorAsync(() => client.UploadAsync([1, 2, 3], WhatsAppMediaType.Document), HttpStatusCode.Conflict);
 await RequireErrorAsync(() => client.GetContactsAsync(), HttpStatusCode.Conflict);
 await RequireErrorAsync(() => client.GetJoinedGroupsAsync(), HttpStatusCode.Conflict);
 await RequireErrorAsync(() => client.GetGroupInfoAsync("12001@g.us"), HttpStatusCode.Conflict);
@@ -43,6 +46,7 @@ await RequireErrorAsync(async () =>
     await using var stream = unauthorized.WatchTextMessagesAsync().GetAsyncEnumerator();
     _ = await stream.MoveNextAsync();
 }, HttpStatusCode.Unauthorized);
+await RequireErrorAsync(() => unauthorized.AddEventHandlerAsync((_, _) => ValueTask.CompletedTask), HttpStatusCode.Unauthorized);
 
 static async Task RequireErrorAsync(Func<Task> operation, HttpStatusCode expected)
 {

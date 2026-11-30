@@ -14,7 +14,7 @@ public sealed class UpstreamMethodInventoryTests
         foreach (var row in rows)
         {
             var fields = row.Split('\t');
-            if (fields[1] == "pending")
+            if (fields[1] is "pending" or "excluded")
             {
                 continue;
             }

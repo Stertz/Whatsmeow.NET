@@ -34,7 +34,12 @@ public sealed partial class WhatsmeowClient : IDisposable
         }
 
         _authorization = new AuthenticationHeaderValue("Bearer", token);
-        _http = new HttpClient(handler) { BaseAddress = endpoint, MaxResponseContentBufferSize = 16 * 1024 * 1024 };
+        _http = new HttpClient(handler)
+        {
+            BaseAddress = endpoint,
+            MaxResponseContentBufferSize = 16 * 1024 * 1024,
+            Timeout = Timeout.InfiniteTimeSpan
+        };
     }
 
     public Task<ConnectionStatus> GetStatusAsync(CancellationToken cancellationToken = default) =>
@@ -115,13 +120,16 @@ public sealed partial class WhatsmeowClient : IDisposable
     public void Dispose() => _http.Dispose();
 
     private async Task<T> ReadAsync<T>(
-        HttpMethod method, string path, JsonContent? body, JsonTypeInfo<T> type, CancellationToken cancellationToken)
+        HttpMethod method, string path, HttpContent? body, JsonTypeInfo<T> type, CancellationToken cancellationToken,
+        bool useDefaultTimeout = true)
         where T : class
     {
         using var request = CreateRequest(method, path, body);
-        using var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        using var timeout = useDefaultTimeout ? CreateRequestTimeout(cancellationToken) : null;
+        var token = timeout?.Token ?? cancellationToken;
+        using var response = await _http.SendAsync(request, token).ConfigureAwait(false);
         _ = response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync(type, cancellationToken).ConfigureAwait(false)
+        return await response.Content.ReadFromJsonAsync(type, token).ConfigureAwait(false)
             ?? throw new JsonException("The bridge sent an empty result.");
     }
 
@@ -129,22 +137,40 @@ public sealed partial class WhatsmeowClient : IDisposable
         HttpMethod method, string path, JsonTypeInfo<T> type, [EnumeratorCancellation] CancellationToken cancellationToken)
         where T : class
     {
-        using var request = CreateRequest(method, path, null);
-        using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
-            .ConfigureAwait(false);
-        _ = response.EnsureSuccessStatusCode();
-        await using var body = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        using var reader = new StreamReader(body);
-        while (await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false) is { } line)
+        var response = await OpenStreamResponseAsync(method, path, cancellationToken).ConfigureAwait(false);
+        using var stream = new WhatsAppStream<T>(response, type);
+        await foreach (var item in stream.ReadAllAsync(cancellationToken).ConfigureAwait(false))
         {
-            yield return JsonSerializer.Deserialize(line, type)
-                ?? throw new JsonException("The bridge sent an empty stream item.");
+            yield return item;
         }
-
-        cancellationToken.ThrowIfCancellationRequested();
     }
 
-    private HttpRequestMessage CreateRequest(HttpMethod method, string path, JsonContent? body)
+    private async Task<HttpResponseMessage> OpenStreamResponseAsync(HttpMethod method, string path, CancellationToken cancellationToken,
+        bool useDefaultTimeout = true)
+    {
+        using var request = CreateRequest(method, path, null);
+        using var timeout = useDefaultTimeout ? CreateRequestTimeout(cancellationToken) : null;
+        var token = timeout?.Token ?? cancellationToken;
+        var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            using (response)
+            {
+                _ = response.EnsureSuccessStatusCode();
+            }
+        }
+
+        return response;
+    }
+
+    private static CancellationTokenSource CreateRequestTimeout(CancellationToken cancellationToken)
+    {
+        var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(100));
+        return timeout;
+    }
+
+    private HttpRequestMessage CreateRequest(HttpMethod method, string path, HttpContent? body)
     {
         var request = new HttpRequestMessage(method, path) { Content = body };
         request.Headers.Authorization = _authorization;

@@ -21,10 +21,11 @@ public sealed partial class WhatsmeowClient
     /// <summary>Updates the group photo and returns its ID. Pass null to remove the photo.</summary>
     public Task<string> SetGroupPhotoAsync(string groupJid, byte[]? avatar, CancellationToken cancellationToken = default)
     {
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(avatar?.Length ?? 0, 4 * 1024 * 1024, nameof(avatar));
-        return ReadAsync(HttpMethod.Post, GroupPath("photo", groupJid),
-            JsonContent.Create(new GroupPhotoRequest(avatar), WireJson.Default.GroupPhotoRequest),
-            WireJson.Default.String, cancellationToken);
+        var path = GroupPath("photo", groupJid);
+        return avatar is null
+            ? ReadAsync(HttpMethod.Delete, path, null, WireJson.Default.String, cancellationToken, useDefaultTimeout: false)
+            : ReadAsync(HttpMethod.Put, path, new ByteArrayContent(avatar), WireJson.Default.String, cancellationToken,
+                useDefaultTimeout: false);
     }
 
     /// <summary>Resolves a group invite link or code and returns the group information.</summary>

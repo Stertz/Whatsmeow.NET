@@ -1,0 +1,55 @@
+name: Upstream API watch
+
+# Fails when the Whatsmeow Client API differs from the pin, so a scheduled failure is the signal to act.
+on:
+  schedule:
+    - cron: '15 11 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Whatsmeow version, revision, or latest to compare with the pin
+        default: latest
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/upstream-api.yml'
+      - 'docs/upstream-methods.tsv'
+      - 'scripts/Compare-UpstreamApi.ps1'
+      - 'scripts/upstream-api*.go'
+      - 'sidecar/go.mod'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: sidecar/go.mod
+          cache-dependency-path: sidecar/go.sum
+      - name: Test the API scanner
+        run: go test scripts/upstream-api.go scripts/upstream-api_test.go
+      - name: Compare the pinned client with upstream
+        shell: pwsh
+        env:
+          UPSTREAM_VERSION: ${{ inputs.version || 'latest' }}
+          GOTOOLCHAIN: auto
+        run: |
+          try {
+            ./scripts/Compare-UpstreamApi.ps1 -Version $env:UPSTREAM_VERSION -FailOnChange
+          } finally {
+            if (Test-Path artifacts/upstream-api.md) {
+              Get-Content -Raw artifacts/upstream-api.md | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+            }
+          }
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: upstream-api
+          path: artifacts/upstream-api.md
+          if-no-files-found: error

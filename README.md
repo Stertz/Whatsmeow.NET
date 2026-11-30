@@ -38,6 +38,8 @@ See [the repository guidelines](AGENTS.md). Run a Release build before executing
 
 Run the matching Go contract tests with `go -C sidecar test -mod=readonly ./...`. Changes to shared routes or payloads need corresponding tests in both suites.
 
+Run `pwsh -File scripts/Compare-UpstreamApi.ps1` to list the `Client` methods that Whatsmeow has added, removed, deprecated, or changed since the pin. The **Upstream API watch** workflow runs the same check every day and fails when the API changes. See [Check for upstream API changes](docs/compatibility.md#check-for-upstream-api-changes).
+
 For release automation, configure NuGet Trusted Publishing for the `release.yml` workflow and the `nuget` GitHub environment. Set the `NUGET_USERNAME` environment variable in GitHub Actions settings. A version tag triggers verification before publishing the tested managed package.
 
 ## License

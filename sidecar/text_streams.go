@@ -21,25 +21,35 @@ type textMessage struct {
 }
 
 type textStreams struct {
-	mu          sync.Mutex
-	subscribers map[chan textMessage]struct{}
+	eventStreams[textMessage]
 }
 
-func (s *textStreams) subscribe() chan textMessage {
+type eventStreams[T any] struct {
+	mu          sync.Mutex
+	subscribers map[chan T]struct{}
+}
+
+func (s *eventStreams[T]) subscribe() chan T {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.subscribers == nil {
-		s.subscribers = make(map[chan textMessage]struct{})
+		s.subscribers = make(map[chan T]struct{})
 	}
-	stream := make(chan textMessage, textStreamBuffer)
+	stream := make(chan T, textStreamBuffer)
 	s.subscribers[stream] = struct{}{}
 	return stream
 }
 
-func (s *textStreams) unsubscribe(stream chan textMessage) {
+func (s *eventStreams[T]) unsubscribe(stream chan T) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.subscribers, stream)
+}
+
+func (s *eventStreams[T]) active() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.subscribers) != 0
 }
 
 func (s *textStreams) publish(event *events.Message) {
@@ -63,6 +73,10 @@ func (s *textStreams) publish(event *events.Message) {
 		IsFromMe:  event.Info.IsFromMe,
 		Timestamp: event.Info.Timestamp.UTC(),
 	}
+	s.broadcast(message)
+}
+
+func (s *eventStreams[T]) broadcast(message T) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for stream := range s.subscribers {
@@ -77,9 +91,12 @@ func (s *textStreams) publish(event *events.Message) {
 }
 
 func (b *bridge) watchTextMessages(w http.ResponseWriter, r *http.Request) {
-	stream := b.textStreams.subscribe()
-	defer b.textStreams.unsubscribe(stream)
+	watchStream(w, r, &b.textStreams.eventStreams)
+}
 
+func watchStream[T any](w http.ResponseWriter, r *http.Request, source *eventStreams[T]) {
+	stream := source.subscribe()
+	defer source.unsubscribe(stream)
 	w.Header().Set("Content-Type", "application/x-ndjson")
 	controller := http.NewResponseController(w)
 	if err := controller.Flush(); err != nil {

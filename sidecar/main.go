@@ -77,7 +77,7 @@ func run(ctx context.Context, port int, directory string) error {
 	bridge.mu.Lock()
 	defer bridge.mu.Unlock()
 	if bridge.client != nil {
-		bridge.client.Disconnect()
+		bridge.disconnectDevice()
 	}
 	return err
 }

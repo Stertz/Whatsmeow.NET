@@ -21,13 +21,18 @@ import (
 )
 
 type bridge struct {
-	lifetime     context.Context
-	database     *sqlstore.Container
-	mu           sync.Mutex
-	client       bridgeDevice
-	paired       *atomic.Bool
-	readContacts func(context.Context) (map[types.JID]types.ContactInfo, error)
-	textStreams  textStreams
+	lifetime         context.Context
+	database         *sqlstore.Container
+	mu               sync.Mutex
+	client           bridgeDevice
+	paired           *atomic.Bool
+	readContacts     func(context.Context) (map[types.JID]types.ContactInfo, error)
+	textStreams      textStreams
+	subscriptionsMu  sync.Mutex
+	subscriptions    map[uint32]*eventSubscription
+	connectionCancel context.CancelFunc
+	connectionLease  uint64
+	qrChannels       int
 }
 
 type bridgeDevice interface {
@@ -36,6 +41,14 @@ type bridgeDevice interface {
 	groupCreation
 	clientActivity
 	accountPrivacy
+	userOperations
+	sessionOperations
+	newsletterOperations
+	messageOperations
+	mediaOperations
+	clientConfiguration
+	eventHandlers
+	Connect() error
 	ConnectContext(context.Context) error
 	Disconnect()
 	IsConnected() bool
@@ -54,10 +67,14 @@ type connectionStatus struct {
 }
 
 type pairingUpdate struct {
-	Event            string `json:"event"`
-	Code             string `json:"code,omitempty"`
-	ExpiresInSeconds int    `json:"expiresInSeconds,omitempty"`
-	IsTerminal       bool   `json:"isTerminal"`
+	Event               string                          `json:"event"`
+	Code                string                          `json:"code,omitempty"`
+	ExpiresInSeconds    int                             `json:"expiresInSeconds,omitempty"`
+	IsTerminal          bool                            `json:"isTerminal"`
+	TimeoutNanoseconds  int64                           `json:"timeoutNanoseconds,omitempty"`
+	Error               string                          `json:"error,omitempty"`
+	PasskeyRequest      *events.PairPasskeyRequest      `json:"passkeyRequest,omitempty"`
+	PasskeyConfirmation *events.PairPasskeyConfirmation `json:"passkeyConfirmation,omitempty"`
 }
 
 type sentMessage struct {
@@ -66,12 +83,14 @@ type sentMessage struct {
 }
 
 func (b *bridge) loadDevice() error {
+	b.removeAllSubscriptions()
 	b.client = nil
 	device, err := b.database.GetFirstDevice(b.lifetime)
 	if err != nil {
 		return err
 	}
 	client := whatsmeow.NewClient(device, nil)
+	client.BackgroundEventCtx = b.lifetime
 	paired := new(atomic.Bool)
 	paired.Store(device.ID != nil)
 	client.AddEventHandler(func(event any) {
@@ -95,6 +114,7 @@ func (b *bridge) routes(token string) http.Handler {
 	routes := http.NewServeMux()
 	routes.HandleFunc("GET /v1/status", b.status)
 	routes.HandleFunc("POST /v1/connect", b.connect)
+	routes.HandleFunc("POST /v1/connection/open", b.openConnection)
 	routes.HandleFunc("POST /v1/disconnect", b.disconnect)
 	routes.HandleFunc("POST /v1/pair", b.pair)
 	routes.HandleFunc("POST /v1/messages/text", b.sendText)
@@ -107,8 +127,19 @@ func (b *bridge) routes(token string) http.Handler {
 	b.registerGroupCreation(routes)
 	b.registerActivity(routes)
 	b.registerAccountPrivacy(routes)
+	b.registerMediaOperations(routes)
+	b.registerUsers(routes)
+	b.registerSession(routes)
+	b.registerNewsletters(routes)
+	b.registerMessages(routes)
+	b.registerDownloads(routes)
+	b.registerClientConfiguration(routes)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/events/messages/text", b.watchTextMessages)
+	mux.HandleFunc("GET /v1/pair/qr", b.openQRChannel)
+	mux.HandleFunc("POST /v1/connection/open-context", b.openConnectionContext)
+	mux.HandleFunc("POST /v1/session/wait", b.waitForConnection)
+	b.registerEventHandlers(mux)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if !b.mu.TryLock() {
 			http.Error(w, "Another bridge operation is in progress.", http.StatusConflict)
@@ -133,8 +164,12 @@ func (b *bridge) routes(token string) http.Handler {
 }
 
 func (b *bridge) status(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, b.connectionStatus())
+}
+
+func (b *bridge) connectionStatus() connectionStatus {
 	connected := b.client.IsConnected()
-	writeJSON(w, connectionStatus{b.paired.Load(), connected, connected && b.client.IsLoggedIn()})
+	return connectionStatus{b.paired.Load(), connected, connected && b.client.IsLoggedIn()}
 }
 
 func (b *bridge) connect(w http.ResponseWriter, r *http.Request) {
@@ -150,11 +185,15 @@ func (b *bridge) connect(w http.ResponseWriter, r *http.Request) {
 }
 
 func (b *bridge) disconnect(w http.ResponseWriter, r *http.Request) {
-	b.client.Disconnect()
+	b.disconnectDevice()
 	b.status(w, r)
 }
 
 func (b *bridge) pair(w http.ResponseWriter, r *http.Request) {
+	if b.qrChannels != 0 {
+		http.Error(w, "A QR channel is already active.", http.StatusConflict)
+		return
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Minute)
 	defer cancel()
 	updates, err := b.client.GetQRChannel(ctx)
@@ -166,7 +205,7 @@ func (b *bridge) pair(w http.ResponseWriter, r *http.Request) {
 	defer func() {
 		if !paired {
 			cancel()
-			b.client.Disconnect()
+			b.disconnectDevice()
 			_ = b.loadDevice()
 		}
 	}()
@@ -226,7 +265,11 @@ func (b *bridge) sendText(w http.ResponseWriter, r *http.Request) {
 }
 
 func decodeRequest(w http.ResponseWriter, r *http.Request, maxBytes int64, result any) bool {
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBytes))
+	var body io.Reader = r.Body
+	if maxBytes > 0 {
+		body = http.MaxBytesReader(w, r.Body, maxBytes)
+	}
+	decoder := json.NewDecoder(body)
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(result); err != nil {
 		http.Error(w, "Expected a JSON request.", http.StatusBadRequest)

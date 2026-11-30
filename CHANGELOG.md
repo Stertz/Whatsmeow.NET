@@ -12,4 +12,10 @@
 - Add presence updates, read receipts, message ID generation, socket reset, and call rejection.
 - Add account and status privacy, blocklist management, and user device lookups.
 - Track method parity against the pinned Whatsmeow client.
+- Complete `Connect`, `ConnectContext`, `GetQRChannel`, `AddEventHandler`, `SendMessage`, `Upload`, and `SetGroupPhoto` with `ConnectDeviceAsync`, `ConnectContextAsync`, `GetQrChannelAsync`, `AddEventHandlerAsync`, `SendMessageAsync`, and `UploadAsync`.
+- Remove the 4 MiB client limit from `SetGroupPhotoAsync`. Photos are sent as a binary body.
+- Add QR channel errors, timeouts, and passkey details to `PairingUpdate`.
+- Check the pinned Whatsmeow client daily for new, removed, deprecated, and changed methods.
+- Bridge every exported Whatsmeow `Client` method except `DangerousInternals`, including user and business lookups, session and push settings, newsletters, message builders and encryption, receipts, media downloads, app state, proxies, and HTTP clients.
+- Add upstream event handlers with IDs, handlers that report success to Whatsmeow, and handler removal. `AddEventHandlerAsync` now returns a registration with the upstream handler ID.
 - Add verification for a NuGet consumer in framework-dependent and Native AOT modes.

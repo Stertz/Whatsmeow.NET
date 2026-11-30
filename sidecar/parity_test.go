@@ -37,7 +37,7 @@ func TestUpstreamMethodInventoryMatchesPinnedClient(t *testing.T) {
 			if dotnet == "-" || dotnet == "" {
 				t.Errorf("%s has no documented .NET API", upstream)
 			}
-		case "pending":
+		case "pending", "excluded":
 			if dotnet != "-" {
 				t.Errorf("%s is pending but has a documented .NET API", upstream)
 			}

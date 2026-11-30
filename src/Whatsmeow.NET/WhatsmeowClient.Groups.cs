@@ -75,7 +75,8 @@ public sealed partial class WhatsmeowClient
     private async Task SendCommandAsync(string path, JsonContent? content, CancellationToken cancellationToken)
     {
         using var request = CreateRequest(HttpMethod.Post, path, content);
-        using var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        using var timeout = CreateRequestTimeout(cancellationToken);
+        using var response = await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
         _ = response.EnsureSuccessStatusCode();
     }
 
