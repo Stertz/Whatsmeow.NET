@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.1.0-preview.1] - 2026-11-30
+
+First preview. The client has been tested against the bridge with synthetic data, but not yet with a live WhatsApp account.
+
 - License the original source and managed NuGet package under Zero-Clause BSD (0BSD).
 - Add the .NET 11 client and Go bridge for session status, QR pairing, connection management, and sending text messages.
 - Stream live text events and expose cached contacts, joined groups, and group details.

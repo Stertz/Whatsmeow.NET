@@ -3,7 +3,6 @@
 [![Verify](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/verify.yml)
 [![Upstream API watch](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/upstream-api.yml/badge.svg?branch=main)](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/upstream-api.yml)
 [![Release](https://img.shields.io/github/v/release/Stertz/Whatsmeow.NET?include_prereleases&label=release&logo=github)](https://github.com/Stertz/Whatsmeow.NET/releases)
-[![NuGet](https://img.shields.io/nuget/vpre/Whatsmeow.NET?logo=nuget&label=nuget)](https://www.nuget.org/packages/Whatsmeow.NET)
 [![Coverage](https://img.shields.io/badge/coverage-99.7%25-brightgreen?logo=dotnet)](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/verify.yml)
 [![Whatsmeow API](https://img.shields.io/badge/Whatsmeow_API-135%2F136-brightgreen)](https://github.com/Stertz/Whatsmeow.NET/blob/main/docs/compatibility.md)
 [![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -41,13 +40,12 @@ The bridge owns the WhatsApp connection and keeps one paired device in a SQLite 
 
 ## Install
 
-Add the client package to your project:
+The client package is not on NuGet.org yet. Download `Whatsmeow.NET.<version>.nupkg` from the [latest release](https://github.com/Stertz/Whatsmeow.NET/releases), save it in a local folder, and add that folder as a package source:
 
 ```sh
+dotnet nuget add source ./packages --name whatsmeow-net
 dotnet add package Whatsmeow.NET --prerelease
 ```
-
-Each [release](https://github.com/Stertz/Whatsmeow.NET/releases) also attaches the `.nupkg`.
 
 Download the bridge for your platform from the same release: `whatsmeow-bridge-<version>-<os>-<arch>` for Linux, macOS, and Windows on x64 and Arm64. Check the download against `SHA256SUMS.txt`. To build the bridge yourself, install the Go toolchain pinned in [sidecar/go.mod](https://github.com/Stertz/Whatsmeow.NET/blob/main/sidecar/go.mod) and run `go -C sidecar build -o whatsmeow-bridge .`.
 
