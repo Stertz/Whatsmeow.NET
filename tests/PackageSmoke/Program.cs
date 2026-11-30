@@ -30,6 +30,7 @@ await RequireErrorAsync(() => client.CreateGroupAsync(new WhatsAppGroupCreateOpt
     HttpStatusCode.Conflict);
 await RequireErrorAsync(() => client.SetGroupPhotoAsync("12001@g.us", null), HttpStatusCode.Conflict);
 await RequireErrorAsync(() => client.SendPresenceAsync(PresenceState.Available), HttpStatusCode.Conflict);
+await RequireErrorAsync(() => client.GetBlocklistAsync(), HttpStatusCode.Conflict);
 if (string.IsNullOrEmpty(await client.GenerateMessageIdAsync()))
 {
     throw new InvalidOperationException("Whatsmeow returned an empty message ID.");

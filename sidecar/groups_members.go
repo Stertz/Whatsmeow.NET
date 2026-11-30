@@ -190,9 +190,5 @@ func (b *bridge) getLinkedGroupParticipants(w http.ResponseWriter, r *http.Reque
 		http.Error(w, "Whatsmeow could not list linked group participants.", http.StatusBadGateway)
 		return
 	}
-	result := make([]string, 0, len(participants))
-	for _, participant := range participants {
-		result = append(result, participant.String())
-	}
-	writeJSON(w, result)
+	writeJSON(w, jidStrings(participants))
 }

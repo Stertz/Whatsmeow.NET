@@ -2,7 +2,7 @@
 
 The Go bridge pins [Whatsmeow commit c88388f983b4](https://github.com/tulir/whatsmeow/tree/c88388f983b4) in [go.mod](../sidecar/go.mod). The bridge serves one stored device on a versioned loopback HTTP interface. Use a dedicated state directory and port for each device.
 
-[The method inventory](upstream-methods.tsv) tracks all 136 exported methods of the pinned Go client. Complete entries expose the operation through a public .NET method. Partial entries expose a subset of input, output, or event behavior. Go tests compare the inventory to the pinned method set.
+[The method inventory](upstream-methods.tsv) tracks all 136 exported methods of the pinned Go client. Complete entries expose the operation through a public .NET method. Partial entries expose a subset of input, output, or event behavior. Go tests compare the inventory to the pinned method set, and .NET tests verify the listed public bindings.
 
 | .NET operation | Upstream operation | Current behavior |
 | --- | --- | --- |
@@ -31,6 +31,10 @@ The Go bridge pins [Whatsmeow commit c88388f983b4](https://github.com/tulir/what
 | `GenerateMessageIdAsync`, `MarkReadAsync` | `GenerateMessageID`, `MarkRead` | Generates a message ID and sends read receipts with an optional override. |
 | `SendPresenceAsync`, `SendChatPresenceAsync` | `SendPresence`, `SendChatPresence` | Sends availability and composing or paused indications. |
 | `ResetConnectionAsync`, `RejectCallAsync` | `ResetConnection`, `RejectCall` | Requests socket reconnection and rejects an incoming call. |
+| `GetPrivacySettingsAsync`, `TryFetchPrivacySettingsAsync`, `SetPrivacySettingAsync` | `GetPrivacySettings`, `TryFetchPrivacySettings`, `SetPrivacySetting` | Reads account privacy settings, refreshes them, or updates an individual value. |
+| `GetStatusPrivacyAsync` | `GetStatusPrivacy` | Lists status audience settings. |
+| `GetBlocklistAsync`, `UpdateBlocklistAsync` | `GetBlocklist`, `UpdateBlocklist` | Reads or changes the blocklist. A matching hash may return no updated list. |
+| `GetUserDevicesAsync` | `GetUserDevices`, `GetUserDevicesContext` | Lists devices for the requested user JIDs and supports cancellation. |
 
 Connection and send operations can return HTTP 409 while another bridge operation is in progress. A timeout, cancellation, or upstream error can leave a send outcome uncertain. Reconcile the outcome before submitting that message again.
 

@@ -196,6 +196,7 @@ type fakeDevice struct {
 	fakeGroupMembership
 	fakeGroupCreation
 	fakeActivity
+	fakeAccountPrivacy
 	connected      bool
 	connectError   error
 	disconnects    int

@@ -8,6 +8,7 @@
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" PrivateAssets="all" />
     <PackageReference Include="xunit.v3.mtp-v2" PrivateAssets="all" />
     <ProjectReference Include="../../src/Whatsmeow.NET/Whatsmeow.NET.csproj" />
+    <None Include="../../docs/upstream-methods.tsv" Link="upstream-methods.tsv" CopyToOutputDirectory="PreserveNewest" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

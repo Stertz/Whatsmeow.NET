@@ -38,6 +38,11 @@ internal sealed record PresenceRequest(string State);
 internal sealed record ChatPresenceRequest(string ChatJid, string State, string Media);
 internal sealed record ReadReceiptRequest(string ChatJid, string? SenderJid, string[] Ids, DateTimeOffset Timestamp, string? ReceiptType);
 internal sealed record RejectCallRequest(string CallerJid, string CallId);
+internal sealed record PrivacyFetchRequest(bool IgnoreCache);
+internal sealed record PrivacyChangeRequest(string Name, string Value);
+internal sealed record BlocklistChangeRequest(string Jid, string Action, string? Dhash);
+internal sealed record BlocklistResponse(WhatsAppBlocklist? Blocklist);
+internal sealed record UserDevicesRequest(string[] Jids);
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(ConnectionStatus))]
@@ -60,6 +65,13 @@ internal sealed record RejectCallRequest(string CallerJid, string CallId);
 [JsonSerializable(typeof(ChatPresenceRequest))]
 [JsonSerializable(typeof(ReadReceiptRequest))]
 [JsonSerializable(typeof(RejectCallRequest))]
+[JsonSerializable(typeof(PrivacyFetchRequest))]
+[JsonSerializable(typeof(PrivacyChangeRequest))]
+[JsonSerializable(typeof(BlocklistChangeRequest))]
+[JsonSerializable(typeof(BlocklistResponse))]
+[JsonSerializable(typeof(UserDevicesRequest))]
+[JsonSerializable(typeof(WhatsAppPrivacySettings))]
+[JsonSerializable(typeof(WhatsAppStatusPrivacy[]))]
 [JsonSerializable(typeof(WhatsAppGroupJoinRequest[]))]
 [JsonSerializable(typeof(WhatsAppGroupParticipant[]))]
 [JsonSerializable(typeof(WhatsAppSubgroup[]))]
