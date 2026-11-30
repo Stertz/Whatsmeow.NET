@@ -9,5 +9,6 @@
 - Add group settings, community links, invite links, and group exit.
 - Add group participant updates, join requests, topic changes, and community queries.
 - Add group and community creation, group photos, invite messages, and full group metadata.
+- Add presence updates, read receipts, message ID generation, socket reset, and call rejection.
 - Track method parity against the pinned Whatsmeow client.
 - Add verification for a NuGet consumer in framework-dependent and Native AOT modes.

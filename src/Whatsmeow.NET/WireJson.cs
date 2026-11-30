@@ -34,6 +34,10 @@ internal sealed record GroupCreateRequest(string Name, string[] Participants, bo
     string DefaultMembershipApprovalMode, string LinkedParentJid);
 internal sealed record GroupPhotoRequest(byte[]? Avatar);
 internal sealed record GroupInvitationRequest(string InviterJid, string Code, long Expiration);
+internal sealed record PresenceRequest(string State);
+internal sealed record ChatPresenceRequest(string ChatJid, string State, string Media);
+internal sealed record ReadReceiptRequest(string ChatJid, string? SenderJid, string[] Ids, DateTimeOffset Timestamp, string? ReceiptType);
+internal sealed record RejectCallRequest(string CallerJid, string CallId);
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(ConnectionStatus))]
@@ -52,6 +56,10 @@ internal sealed record GroupInvitationRequest(string InviterJid, string Code, lo
 [JsonSerializable(typeof(GroupCreateRequest))]
 [JsonSerializable(typeof(GroupPhotoRequest))]
 [JsonSerializable(typeof(GroupInvitationRequest))]
+[JsonSerializable(typeof(PresenceRequest))]
+[JsonSerializable(typeof(ChatPresenceRequest))]
+[JsonSerializable(typeof(ReadReceiptRequest))]
+[JsonSerializable(typeof(RejectCallRequest))]
 [JsonSerializable(typeof(WhatsAppGroupJoinRequest[]))]
 [JsonSerializable(typeof(WhatsAppGroupParticipant[]))]
 [JsonSerializable(typeof(WhatsAppSubgroup[]))]

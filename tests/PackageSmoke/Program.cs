@@ -29,6 +29,11 @@ await RequireErrorAsync(() => client.UpdateGroupParticipantsAsync("12001@g.us", 
 await RequireErrorAsync(() => client.CreateGroupAsync(new WhatsAppGroupCreateOptions("Local smoke group", [])),
     HttpStatusCode.Conflict);
 await RequireErrorAsync(() => client.SetGroupPhotoAsync("12001@g.us", null), HttpStatusCode.Conflict);
+await RequireErrorAsync(() => client.SendPresenceAsync(PresenceState.Available), HttpStatusCode.Conflict);
+if (string.IsNullOrEmpty(await client.GenerateMessageIdAsync()))
+{
+    throw new InvalidOperationException("Whatsmeow returned an empty message ID.");
+}
 
 using var unauthorized = new WhatsmeowClient(endpoint, token[0] == '0' ? new string('1', 64) : new string('0', 64));
 await RequireErrorAsync(() => unauthorized.GetStatusAsync(), HttpStatusCode.Unauthorized);

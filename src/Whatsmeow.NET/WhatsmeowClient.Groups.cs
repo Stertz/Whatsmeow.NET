@@ -55,24 +55,24 @@ public sealed partial class WhatsmeowClient
 
     /// <summary>Leaves the specified group.</summary>
     public Task LeaveGroupAsync(string groupJid, CancellationToken cancellationToken = default) =>
-        SendGroupCommandAsync(GroupPath("leave", groupJid), null, cancellationToken);
+        SendCommandAsync(GroupPath("leave", groupJid), null, cancellationToken);
 
     private Task ChangeGroupTextAsync(string operation, string jid, string value, CancellationToken cancellationToken) =>
-        SendGroupCommandAsync(GroupPath(operation, jid),
+        SendCommandAsync(GroupPath(operation, jid),
             JsonContent.Create(new GroupTextRequest(value), WireJson.Default.GroupTextRequest), cancellationToken);
 
     private Task ChangeGroupFlagAsync(string operation, string jid, bool enabled, CancellationToken cancellationToken) =>
-        SendGroupCommandAsync(GroupPath(operation, jid),
+        SendCommandAsync(GroupPath(operation, jid),
             JsonContent.Create(new GroupFlagRequest(enabled), WireJson.Default.GroupFlagRequest), cancellationToken);
 
     private Task ChangeGroupLinkAsync(string operation, string parentJid, string childJid, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(childJid);
-        return SendGroupCommandAsync(GroupPath(operation, parentJid),
+        return SendCommandAsync(GroupPath(operation, parentJid),
             JsonContent.Create(new GroupLinkRequest(childJid), WireJson.Default.GroupLinkRequest), cancellationToken);
     }
 
-    private async Task SendGroupCommandAsync(string path, JsonContent? content, CancellationToken cancellationToken)
+    private async Task SendCommandAsync(string path, JsonContent? content, CancellationToken cancellationToken)
     {
         using var request = CreateRequest(HttpMethod.Post, path, content);
         using var response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);

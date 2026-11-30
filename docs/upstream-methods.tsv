@@ -38,7 +38,7 @@ EncryptReaction	pending	-
 FetchAppState	pending	-
 FetchStickerPack	pending	-
 FollowNewsletter	pending	-
-GenerateMessageID	pending	-
+GenerateMessageID	complete	GenerateMessageIdAsync
 GetBlocklist	pending	-
 GetBotListV2	pending	-
 GetBotProfiles	pending	-
@@ -75,7 +75,7 @@ LeaveGroup	complete	LeaveGroupAsync
 LinkGroup	complete	LinkGroupAsync
 Logout	pending	-
 MarkNotDirty	pending	-
-MarkRead	pending	-
+MarkRead	complete	MarkReadAsync
 NewsletterMarkViewed	pending	-
 NewsletterSendReaction	pending	-
 NewsletterSubscribeLiveUpdates	pending	-
@@ -83,15 +83,15 @@ NewsletterToggleMute	pending	-
 PairPhone	pending	-
 ParseWebMessage	pending	-
 RegisterForPushNotifications	pending	-
-RejectCall	pending	-
+RejectCall	complete	RejectCallAsync
 RemoveEventHandler	pending	-
 RemoveEventHandlers	pending	-
-ResetConnection	pending	-
+ResetConnection	complete	ResetConnectionAsync
 ResolveBusinessMessageLink	pending	-
 ResolveContactQRLink	pending	-
 RevokeMessage	pending	-
 SendAppState	pending	-
-SendChatPresence	pending	-
+SendChatPresence	complete	SendChatPresenceAsync
 SendFBMessage	pending	-
 SendHistorySyncServerErrorReceipt	pending	-
 SendMediaRetryReceipt	pending	-
@@ -99,7 +99,7 @@ SendMessage	partial	SendTextAsync; SendImageAsync
 SendPasskeyConfirmation	pending	-
 SendPasskeyResponse	pending	-
 SendPeerMessage	pending	-
-SendPresence	pending	-
+SendPresence	complete	SendPresenceAsync
 SendProtocolMessageReceipt	pending	-
 SetDefaultDisappearingTimer	pending	-
 SetDisappearingTimer	pending	-

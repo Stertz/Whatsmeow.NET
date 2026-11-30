@@ -9,7 +9,7 @@ public sealed partial class WhatsmeowClient
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(topic);
-        return SendGroupCommandAsync(GroupPath("topic", groupJid),
+        return SendCommandAsync(GroupPath("topic", groupJid),
             JsonContent.Create(new GroupTopicRequest(topic, previousId, newId), WireJson.Default.GroupTopicRequest),
             cancellationToken);
     }
@@ -17,7 +17,7 @@ public sealed partial class WhatsmeowClient
     /// <summary>Chooses who can add members to the group.</summary>
     public Task SetGroupMemberAddModeAsync(string groupJid, GroupMemberAddMode mode, CancellationToken cancellationToken = default)
     {
-        return SendGroupCommandAsync(GroupPath("member-add-mode", groupJid),
+        return SendCommandAsync(GroupPath("member-add-mode", groupJid),
             JsonContent.Create(new GroupMemberAddModeRequest(GroupMemberAddModeValue(mode)), WireJson.Default.GroupMemberAddModeRequest),
             cancellationToken);
     }

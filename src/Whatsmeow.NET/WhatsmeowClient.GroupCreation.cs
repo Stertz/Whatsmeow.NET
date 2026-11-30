@@ -49,7 +49,7 @@ public sealed partial class WhatsmeowClient
     public Task JoinGroupWithInviteAsync(WhatsAppGroupInvitation invitation, CancellationToken cancellationToken = default)
     {
         var content = CreateGroupInvitationContent(invitation);
-        return SendGroupCommandAsync(GroupPath("join-by-invite", invitation.GroupJid), content, cancellationToken);
+        return SendCommandAsync(GroupPath("join-by-invite", invitation.GroupJid), content, cancellationToken);
     }
 
     private static JsonContent CreateGroupInvitationContent(WhatsAppGroupInvitation invitation)

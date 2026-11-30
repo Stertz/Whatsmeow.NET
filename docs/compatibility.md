@@ -28,6 +28,9 @@ The Go bridge pins [Whatsmeow commit c88388f983b4](https://github.com/tulir/what
 | `SetGroupPhotoAsync` | `SetGroupPhoto` | Updates the photo with up to 4 MiB or removes it with null. |
 | `GetGroupInfoFromLinkAsync`, `GetGroupInfoFromInviteAsync` | `GetGroupInfoFromLink`, `GetGroupInfoFromInvite` | Resolves a link or an invite message into group metadata. |
 | `JoinGroupWithInviteAsync` | `JoinGroupWithInvite` | Accepts a WhatsApp group invitation message. |
+| `GenerateMessageIdAsync`, `MarkReadAsync` | `GenerateMessageID`, `MarkRead` | Generates a message ID and sends read receipts with an optional override. |
+| `SendPresenceAsync`, `SendChatPresenceAsync` | `SendPresence`, `SendChatPresence` | Sends availability and composing or paused indications. |
+| `ResetConnectionAsync`, `RejectCallAsync` | `ResetConnection`, `RejectCall` | Requests socket reconnection and rejects an incoming call. |
 
 Connection and send operations can return HTTP 409 while another bridge operation is in progress. A timeout, cancellation, or upstream error can leave a send outcome uncertain. Reconcile the outcome before submitting that message again.
 

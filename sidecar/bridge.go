@@ -34,6 +34,7 @@ type bridgeDevice interface {
 	groupAdministration
 	groupMembership
 	groupCreation
+	clientActivity
 	ConnectContext(context.Context) error
 	Disconnect()
 	IsConnected() bool
@@ -103,6 +104,7 @@ func (b *bridge) routes(token string) http.Handler {
 	b.registerGroupAdministration(routes)
 	b.registerGroupMembership(routes)
 	b.registerGroupCreation(routes)
+	b.registerActivity(routes)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/events/messages/text", b.watchTextMessages)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

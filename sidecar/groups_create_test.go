@@ -25,14 +25,14 @@ func TestCreateGroupMapsOptionsAndMetadata(t *testing.T) {
 					t.Fatalf("unexpected group options: %+v", req)
 				}
 				return &types.GroupInfo{
-					JID:                          group,
-					OwnerJID:                     owner,
-					GroupTopic:                   types.GroupTopic{Topic: "Testing", TopicID: "topic-id"},
-					GroupParent:                  types.GroupParent{IsParent: true},
+					JID:                         group,
+					OwnerJID:                    owner,
+					GroupTopic:                  types.GroupTopic{Topic: "Testing", TopicID: "topic-id"},
+					GroupParent:                 types.GroupParent{IsParent: true},
 					GroupMembershipApprovalMode: types.GroupMembershipApprovalMode{IsJoinApprovalRequired: true},
-					MemberAddMode:                types.GroupMemberAddModeAdmin,
-					ParticipantCount:             7,
-					Suspended:                    true,
+					MemberAddMode:               types.GroupMemberAddModeAdmin,
+					ParticipantCount:            7,
+					Suspended:                   true,
 				}
 			},
 		},
