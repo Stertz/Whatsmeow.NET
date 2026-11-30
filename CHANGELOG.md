@@ -17,5 +17,7 @@
 - Add QR channel errors, timeouts, and passkey details to `PairingUpdate`.
 - Check the pinned Whatsmeow client daily for new, removed, deprecated, and changed methods.
 - Bridge every exported Whatsmeow `Client` method except `DangerousInternals`, including user and business lookups, session and push settings, newsletters, message builders and encryption, receipts, media downloads, app state, proxies, and HTTP clients.
+- Publish releases with the NuGet package, bridge archives for Linux, macOS, and Windows on x64 and Arm64, the vendored source archive, and checksums. Add a `-version` flag to the bridge.
+- Return HTTP 422 when a message has no downloadable media.
 - Add upstream event handlers with IDs, handlers that report success to Whatsmeow, and handler removal. `AddEventHandlerAsync` now returns a registration with the upstream handler ID.
 - Add verification for a NuGet consumer in framework-dependent and Native AOT modes.

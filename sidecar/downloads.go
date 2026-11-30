@@ -262,6 +262,8 @@ func writeDownloadError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.As(err, &invalid):
 		http.Error(w, string(invalid), http.StatusBadRequest)
+	case errors.Is(err, whatsmeow.ErrNothingDownloadableFound), errors.Is(err, whatsmeow.ErrUnknownMediaType):
+		http.Error(w, "The message has no downloadable media.", http.StatusUnprocessableEntity)
 	case errors.As(err, &status) && status.Response != nil &&
 		(status.StatusCode == http.StatusForbidden || status.StatusCode == http.StatusNotFound || status.StatusCode == http.StatusGone):
 		http.Error(w, "The media server no longer has this media. Request a media retry.", status.StatusCode)

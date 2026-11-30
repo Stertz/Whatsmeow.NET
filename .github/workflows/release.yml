@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       number: ${{ steps.tag.outputs.number }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
     steps:
       - id: tag
         shell: bash
@@ -26,6 +27,7 @@ jobs:
             exit 1
           fi
           echo "number=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          [[ "$GITHUB_REF_NAME" == *-* ]] && echo 'prerelease=true' >> "$GITHUB_OUTPUT" || echo 'prerelease=false' >> "$GITHUB_OUTPUT"
 
   verify:
     needs: version
@@ -33,12 +35,86 @@ jobs:
     with:
       package-version: ${{ needs.version.outputs.number }}
 
-  publish:
-    needs: verify
+  assets:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: sidecar/go.mod
+          cache-dependency-path: sidecar/go.sum
+      - name: Build the bridge and source archives
+        shell: pwsh
+        run: ./scripts/New-ReleaseAssets.ps1 -Version '${{ needs.version.outputs.number }}'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: artifacts/release/*
+          if-no-files-found: error
+
+  github-release:
+    needs: [version, verify, assets]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-Linux
+          path: release
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+          path: release
+      - name: Write checksums and release notes
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.number }}
+        run: |
+          set -euo pipefail
+          (cd release && sha256sum -- * > SHA256SUMS.txt)
+          awk -v heading="## [$VERSION]" 'index($0, heading) == 1 { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > notes.md
+          if [[ ! -s notes.md ]]; then
+            echo "CHANGELOG.md has no section for $VERSION."
+            exit 1
+          fi
+          cat >> notes.md <<EOF
+
+          ## Downloads
+
+          - \`Whatsmeow.NET.$VERSION.nupkg\`: the managed client. It is also published to NuGet.org when publishing is configured.
+          - \`whatsmeow-bridge-$VERSION-<os>-<arch>\`: the Go bridge for Linux, macOS, and Windows on x64 and Arm64.
+          - \`whatsmeow-net-$VERSION-source.tar.gz\`: the corresponding source with every Go module vendored.
+          - \`SHA256SUMS.txt\`: checksums for every file. Verify downloads with \`sha256sum -c SHA256SUMS.txt --ignore-missing\`.
+
+          The bridge executable links GPL-3.0 and MPL-2.0 code. Each archive contains \`NOTICE.md\` and the licenses of the linked modules.
+          EOF
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          VERSION: ${{ needs.version.outputs.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "The release already exists."
+            exit 0
+          fi
+          flags=()
+          [[ "$PRERELEASE" != true ]] || flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Whatsmeow.NET $VERSION" --notes-file notes.md "${flags[@]}"
+
+  nuget:
+    needs: [verify, github-release]
+    if: ${{ vars.NUGET_USERNAME != '' }}
     runs-on: ubuntu-latest
     environment: nuget
     permissions:
-      contents: write
       id-token: write
     steps:
       - uses: actions/download-artifact@v8
@@ -57,15 +133,3 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: dotnet nuget push 'packages/*.nupkg' --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            exit 0
-          fi
-          flags=()
-          [[ "$GITHUB_REF_NAME" != *-* ]] || flags+=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" packages/*.nupkg --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes "${flags[@]}"

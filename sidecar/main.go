@@ -21,10 +21,18 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+// version is set by release builds with -ldflags "-X main.version=...".
+var version = "dev"
+
 func main() {
 	port := flag.Int("port", 8765, "TCP port on 127.0.0.1")
 	directory := flag.String("state-dir", ".local/whatsmeow", "Private directory for the device store")
+	printVersion := flag.Bool("version", false, "Print the bridge version and exit")
 	flag.Parse()
+	if *printVersion {
+		fmt.Println("whatsmeow-bridge", version)
+		return
+	}
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()

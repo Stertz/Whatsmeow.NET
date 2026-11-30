@@ -15,7 +15,10 @@ public sealed partial class WhatsmeowClient
     public Task DownloadToFileAsync(WhatsAppProtobuf message, Stream destination, CancellationToken cancellationToken = default) =>
         CopyResponseToAsync("v1/media/download-to-file", ProtobufBody(message), Destination(destination), cancellationToken);
 
-    /// <summary>Downloads the first media found in an encoded WAWebProtobufsE2E.Message.</summary>
+    /// <summary>
+    /// Downloads the first media found in an encoded WAWebProtobufsE2E.Message. HTTP 422 means that the message has no
+    /// downloadable media.
+    /// </summary>
     public Task<byte[]> DownloadAnyAsync(byte[] message, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(message);

@@ -62,6 +62,8 @@ func TestDownloadErrorsMapToStatusCodes(t *testing.T) {
 		{whatsmeow.ErrMediaDownloadFailedWith404, http.StatusNotFound},
 		{fmt.Errorf("wrapped: %w", whatsmeow.ErrMediaDownloadFailedWith410), http.StatusGone},
 		{whatsmeow.ErrMediaDownloadFailedWith403, http.StatusForbidden},
+		{whatsmeow.ErrNothingDownloadableFound, http.StatusUnprocessableEntity},
+		{fmt.Errorf("%w ImageMessage", whatsmeow.ErrUnknownMediaType), http.StatusUnprocessableEntity},
 		{whatsmeow.DownloadHTTPError{Response: &http.Response{StatusCode: 500}}, http.StatusBadGateway},
 		{errors.New("private upstream data"), http.StatusBadGateway},
 	} {

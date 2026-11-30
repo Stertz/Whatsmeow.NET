@@ -96,7 +96,7 @@ The Go bridge pins [Whatsmeow commit c88388f983b4](https://github.com/tulir/what
 
 Most results use the upstream Go field names, which .NET reads without regard to case. JIDs are strings, durations are nanoseconds or `TimeSpan` values, and protobuf messages are `WhatsAppProtobuf` values with the full message type and encoded bytes. Decode the bytes with the [Whatsmeow protobuf definitions](https://github.com/tulir/whatsmeow/tree/c88388f983b4/proto) and a protobuf library such as Google.Protobuf.
 
-Downloads return binary bodies without the client's response buffer limit. HTTP 403, 404, or 410 from a download means that the media server no longer has the file. Request it again with `SendMediaRetryReceiptAsync`.
+Downloads return binary bodies without the client's response buffer limit. HTTP 403, 404, or 410 from a download means that the media server no longer has the file. Request it again with `SendMediaRetryReceiptAsync`. HTTP 422 means that the message has no downloadable media.
 
 ## Known differences
 

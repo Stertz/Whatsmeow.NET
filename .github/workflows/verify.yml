@@ -79,6 +79,10 @@ jobs:
           New-Item -ItemType Directory -Force artifacts/bridge | Out-Null
           $bridge = if ($IsWindows) { 'whatsmeow-bridge.exe' } else { 'whatsmeow-bridge' }
           go -C sidecar build -mod=readonly -o "../artifacts/bridge/$bridge" .
+      - name: Build the release archives for one platform
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: ./scripts/New-ReleaseAssets.ps1 -Version $env:PACKAGE_VERSION -Platforms linux/amd64 -OutputDirectory artifacts/release-check
       - name: Exercise the installed package from JIT and AOT consumers
         shell: pwsh
         run: |

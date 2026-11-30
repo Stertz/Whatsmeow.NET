@@ -71,15 +71,17 @@ public sealed partial class WhatsmeowClientTests
         Assert.Equal("reader", uploaded.Handle);
     }
 
-    [Fact]
-    public async Task Download_MediaGone_PreservesStatusCode()
+    [Theory]
+    [InlineData(System.Net.HttpStatusCode.Gone)]
+    [InlineData(System.Net.HttpStatusCode.UnprocessableEntity)]
+    public async Task Download_BridgeRejection_PreservesStatusCode(System.Net.HttpStatusCode status)
     {
-        using var client = CreateClient((_, _) => Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.Gone)));
+        using var client = CreateClient((_, _) => Task.FromResult(new HttpResponseMessage(status)));
 
         var failure = await Assert.ThrowsAsync<HttpRequestException>(() =>
-            client.DownloadAsync(ImageMessage, TestContext.Current.CancellationToken));
+            client.DownloadAnyAsync([1], TestContext.Current.CancellationToken));
 
-        Assert.Equal(System.Net.HttpStatusCode.Gone, failure.StatusCode);
+        Assert.Equal(status, failure.StatusCode);
     }
 
     [Fact]
