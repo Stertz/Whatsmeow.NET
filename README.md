@@ -63,6 +63,8 @@ Download the bridge for your platform from the same release: `whatsmeow-bridge-<
    ./whatsmeow-bridge -port 8765 -state-dir ./.local/whatsmeow
    ```
 
+   Add `-emit-app-state-on-full-sync` when your application needs the chat settings that already existed on the phone (pinned, archived and muted chats, among others) as events after pairing. Without it, Whatsmeow stores them and emits only later changes.
+
 3. Pair the device once. The sample prints QR values to your terminal; render each value as a QR code locally and scan it from **Linked devices** on the phone.
 
    ```powershell

@@ -28,6 +28,8 @@ func main() {
 	port := flag.Int("port", 8765, "TCP port on 127.0.0.1")
 	directory := flag.String("state-dir", ".local/whatsmeow", "Private directory for the device store")
 	printVersion := flag.Bool("version", false, "Print the bridge version and exit")
+	emitFullSync := flag.Bool("emit-app-state-on-full-sync", false,
+		"Emit app state events, such as pinned, archived and muted chats, from the full sync after pairing")
 	flag.Parse()
 	if *printVersion {
 		fmt.Println("whatsmeow-bridge", version)
@@ -36,12 +38,12 @@ func main() {
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	if err := run(ctx, *port, *directory); err != nil {
+	if err := run(ctx, *port, *directory, *emitFullSync); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run(ctx context.Context, port int, directory string) error {
+func run(ctx context.Context, port int, directory string, emitFullSync bool) error {
 	token := os.Getenv("WHATSMEOW_BRIDGE_TOKEN")
 	if _, err := hex.DecodeString(token); err != nil || len(token) != 64 {
 		return errors.New("set WHATSMEOW_BRIDGE_TOKEN to a 32-byte token encoded as hexadecimal")
@@ -58,7 +60,7 @@ func run(ctx context.Context, port int, directory string) error {
 		return errors.New("could not open the Whatsmeow device store")
 	}
 	defer database.Close()
-	bridge := &bridge{lifetime: ctx, database: database}
+	bridge := &bridge{lifetime: ctx, database: database, emitFullSyncAppState: emitFullSync}
 	if err := bridge.loadDevice(); err != nil {
 		return errors.New("could not load the Whatsmeow device")
 	}
