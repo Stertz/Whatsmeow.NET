@@ -33,6 +33,10 @@ type bridge struct {
 	connectionCancel context.CancelFunc
 	connectionLease  uint64
 	qrChannels       int
+
+	// emitFullSyncAppState makes Whatsmeow emit events for the app state of the full sync after pairing. Without it,
+	// the chat settings that already existed are only stored, and a consumer never learns about them.
+	emitFullSyncAppState bool
 }
 
 type bridgeDevice interface {
@@ -91,6 +95,7 @@ func (b *bridge) loadDevice() error {
 	}
 	client := whatsmeow.NewClient(device, nil)
 	client.BackgroundEventCtx = b.lifetime
+	client.EmitAppStateEventsOnFullSync = b.emitFullSyncAppState
 	paired := new(atomic.Bool)
 	paired.Store(device.ID != nil)
 	client.AddEventHandler(func(event any) {

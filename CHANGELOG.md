@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the `-emit-app-state-on-full-sync` bridge flag, which emits app state events (such as pinned, archived and muted chats) from the full sync after pairing instead of only storing them.
+
 ## [0.1.0-preview.1] - 2026-11-30
 
 First preview. The client has been tested against the bridge with synthetic data, but not yet with a live WhatsApp account.

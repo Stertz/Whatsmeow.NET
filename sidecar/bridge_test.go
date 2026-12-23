@@ -83,6 +83,24 @@ func TestBridgeRoutes(t *testing.T) {
 	})
 }
 
+func TestLoadDeviceEmitsFullSyncAppStateOnlyWhenEnabled(t *testing.T) {
+	for _, emit := range []bool{false, true} {
+		database, err := openStore(t.Context(), t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = database.Close() })
+		b := &bridge{lifetime: t.Context(), database: database, emitFullSyncAppState: emit}
+		if err := b.loadDevice(); err != nil {
+			t.Fatal(err)
+		}
+		client, ok := b.client.(*whatsmeow.Client)
+		if !ok || client.EmitAppStateEventsOnFullSync != emit {
+			t.Fatalf("expected EmitAppStateEventsOnFullSync to be %v", emit)
+		}
+	}
+}
+
 func TestPairStreamsCodeAndTerminalOutcome(t *testing.T) {
 	updates := make(chan whatsmeow.QRChannelItem, 2)
 	updates <- whatsmeow.QRChannelItem{Event: whatsmeow.QRChannelEventCode, Code: "test-qr", Timeout: time.Minute}
