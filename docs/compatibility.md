@@ -82,6 +82,7 @@ The Go bridge pins [Whatsmeow commit c88388f983b4](https://github.com/tulir/what
 | `SetGroupNameAsync`, `SetGroupDescriptionAsync`, `SetGroupTopicAsync` | `SetGroupName`, `SetGroupDescription`, `SetGroupTopic` | Updates the group's name, description, or topic. |
 | `SetGroupLockedAsync`, `SetGroupAnnounceAsync`, `SetGroupJoinApprovalModeAsync`, `SetGroupMemberAddModeAsync` | `SetGroupLocked`, `SetGroupAnnounce`, `SetGroupJoinApprovalMode`, `SetGroupMemberAddMode` | Updates metadata permissions, announcement mode, join approval, and who may add members. |
 | `SetGroupPhotoAsync` | `SetGroupPhoto` | Uploads the photo as a binary body of any size, or removes it with null. |
+| `SetProfilePhotoAsync` | `SetGroupPhoto` | Sets or removes the photo of the linked account, which Whatsmeow updates when the photo has no target. |
 | `LinkGroupAsync`, `UnlinkGroupAsync`, `GetSubGroupsAsync`, `GetLinkedGroupsParticipantsAsync` | `LinkGroup`, `UnlinkGroup`, `GetSubGroups`, `GetLinkedGroupsParticipants` | Links subgroups to communities and lists subgroups and linked participants. |
 | `GetGroupInviteLinkAsync`, `JoinGroupWithLinkAsync`, `JoinGroupWithInviteAsync`, `LeaveGroupAsync` | `GetGroupInviteLink`, `JoinGroupWithLink`, `JoinGroupWithInvite`, `LeaveGroup` | Reads or resets an invite link, joins by link, code, or invite message, and leaves a group. |
 | `GetGroupInfoFromLinkAsync`, `GetGroupInfoFromInviteAsync` | `GetGroupInfoFromLink`, `GetGroupInfoFromInvite` | Resolves a link or an invite message into group metadata. |

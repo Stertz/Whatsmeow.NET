@@ -122,7 +122,7 @@ func (b *bridge) setGroupPhoto(w http.ResponseWriter, r *http.Request) {
 func (b *bridge) writeGroupPhoto(w http.ResponseWriter, r *http.Request, jid types.JID, avatar []byte) {
 	id, err := b.client.SetGroupPhoto(r.Context(), jid, avatar)
 	if err != nil {
-		http.Error(w, "Whatsmeow could not update the group photo.", http.StatusBadGateway)
+		http.Error(w, "Whatsmeow could not update the photo.", http.StatusBadGateway)
 		return
 	}
 	writeJSON(w, id)

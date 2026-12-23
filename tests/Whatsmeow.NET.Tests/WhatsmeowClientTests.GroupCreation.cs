@@ -79,6 +79,25 @@ public sealed partial class WhatsmeowClientTests
         Assert.Equal(expected, id);
     }
 
+    [Theory]
+    [InlineData(false, "profile-id")]
+    [InlineData(true, "remove")]
+    public async Task SetProfilePhoto_PutsBinaryImageOrDeletesPhoto(bool remove, string expected)
+    {
+        using var client = CreateClient(async (request, ct) =>
+        {
+            Assert.Equal("/v1/profile/photo", request.RequestUri!.PathAndQuery);
+            Assert.Equal(remove ? HttpMethod.Delete : HttpMethod.Put, request.Method);
+            Assert.Equal(remove ? null : new byte[] { 1, 2, 3 },
+                request.Content is null ? null : await request.Content.ReadAsByteArrayAsync(ct));
+            return Json(JsonSerializer.Serialize(expected));
+        });
+
+        var id = await client.SetProfilePhotoAsync(remove ? null : [1, 2, 3], TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, id);
+    }
+
     [Fact]
     public async Task SetGroupPhoto_LargeImage_IsSentWithoutClientLimit()
     {

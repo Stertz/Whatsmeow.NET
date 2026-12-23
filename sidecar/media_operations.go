@@ -18,6 +18,8 @@ func (b *bridge) registerMediaOperations(routes *http.ServeMux) {
 	routes.HandleFunc("POST /v1/media/upload", b.uploadMedia)
 	routes.HandleFunc("PUT /v1/groups/photo", b.changeGroupPhoto)
 	routes.HandleFunc("DELETE /v1/groups/photo", b.changeGroupPhoto)
+	routes.HandleFunc("PUT /v1/profile/photo", b.changeProfilePhoto)
+	routes.HandleFunc("DELETE /v1/profile/photo", b.changeProfilePhoto)
 }
 
 type rawSendOptions struct {
@@ -178,6 +180,21 @@ func (b *bridge) changeGroupPhoto(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	b.writeGroupPhoto(w, r, jid, avatar)
+}
+
+// changeProfilePhoto updates the photo of the linked account: Whatsmeow sets it when the photo has no target.
+func (b *bridge) changeProfilePhoto(w http.ResponseWriter, r *http.Request) {
+	if !b.requireConnected(w) {
+		return
+	}
+	var avatar []byte
+	if r.Method == http.MethodPut {
+		var ok bool
+		if avatar, ok = readMediaBody(w, r); !ok {
+			return
+		}
+	}
+	b.writeGroupPhoto(w, r, types.EmptyJID, avatar)
 }
 
 func readMediaBody(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
