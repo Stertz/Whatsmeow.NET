@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+## [0.1.0-preview.2] - 2026-12-22
+
 - Add the `-emit-app-state-on-full-sync` bridge flag, which emits app state events (such as pinned, archived and muted chats) from the full sync after pairing instead of only storing them.
+- Update the bridge dependencies (golang.org/x/net 0.65.0, go.mau.fi/util 0.12.0, modernc.org/sqlite 1.64.0) and the xunit.v3 test runner.
 
 ## [0.1.0-preview.1] - 2026-11-30
 
