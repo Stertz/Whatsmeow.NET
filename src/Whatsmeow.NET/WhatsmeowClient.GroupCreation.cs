@@ -28,6 +28,13 @@ public sealed partial class WhatsmeowClient
                 useDefaultTimeout: false);
     }
 
+    /// <summary>Updates the profile photo of the linked account and returns its ID. Pass null to remove the photo.</summary>
+    public Task<string> SetProfilePhotoAsync(byte[]? avatar, CancellationToken cancellationToken = default) =>
+        avatar is null
+            ? ReadAsync(HttpMethod.Delete, "v1/profile/photo", null, WireJson.Default.String, cancellationToken, useDefaultTimeout: false)
+            : ReadAsync(HttpMethod.Put, "v1/profile/photo", new ByteArrayContent(avatar), WireJson.Default.String, cancellationToken,
+                useDefaultTimeout: false);
+
     /// <summary>Resolves a group invite link or code and returns the group information.</summary>
     public Task<WhatsAppGroup> GetGroupInfoFromLinkAsync(string invite, CancellationToken cancellationToken = default)
     {

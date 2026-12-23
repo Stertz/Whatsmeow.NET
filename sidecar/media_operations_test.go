@@ -195,6 +195,35 @@ func TestChangeGroupPhotoAcceptsAnyImageSizeAndRemoval(t *testing.T) {
 	}
 }
 
+func TestChangeProfilePhotoTargetsTheLinkedAccount(t *testing.T) {
+	var received [][]byte
+	device := &fakeDevice{
+		connected: true,
+		fakeGroupCreation: fakeGroupCreation{photo: func(jid types.JID, avatar []byte) string {
+			if !jid.IsEmpty() {
+				t.Fatalf("expected no target, got %s", jid)
+			}
+			received = append(received, avatar)
+			return "profile-id"
+		}},
+	}
+	server := stubBridge(t, device, true).routes(testToken)
+
+	put := request(server, http.MethodPut, "/v1/profile/photo", "jpeg", testToken)
+	removed := request(server, http.MethodDelete, "/v1/profile/photo", "", testToken)
+
+	if put.Code != http.StatusOK || decode[string](t, put) != "profile-id" || removed.Code != http.StatusOK {
+		t.Fatalf("unexpected photo responses: %d %d", put.Code, removed.Code)
+	}
+	if len(received) != 2 || string(received[0]) != "jpeg" || received[1] != nil {
+		t.Fatal("expected the image followed by a removal")
+	}
+	device.connected = false
+	if response := request(server, http.MethodPut, "/v1/profile/photo", "jpeg", testToken); response.Code != http.StatusConflict {
+		t.Fatalf("expected a disconnected client to be rejected, got %d", response.Code)
+	}
+}
+
 func rawSendBody(t *testing.T, message *waE2E.Message, options map[string]any) string {
 	t.Helper()
 	encoded, err := proto.Marshal(message)
