@@ -3,13 +3,13 @@
     <PackageId>Whatsmeow.NET</PackageId>
     <VersionPrefix>0.1.0</VersionPrefix>
     <Authors>Lucas Fernando Padilha Stertz</Authors>
-    <PackageTags>whatsapp;whatsapp-web;whatsmeow;messaging;bot</PackageTags>
+    <PackageTags>whatsapp;whatsapp-api;whatsapp-web;whatsapp-bot;whatsapp-client;whatsapp-multidevice;whatsapp-dotnet;whatsapp-csharp;whatsmeow;dotnet;csharp;native-aot;go;golang;sidecar;messaging;bot;api-client</PackageTags>
     <PackageLicenseExpression>0BSD</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://github.com/Stertz/Whatsmeow.NET</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Stertz/Whatsmeow.NET.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Description>A .NET client for the Whatsmeow Go library. Connect to WhatsApp multidevice, send and receive messages, media, groups, and events through a local bridge.</Description>
+    <Description>A .NET client for Whatsmeow, the Go WhatsApp multidevice library. Send and receive messages, media, groups, channels, and events via a local bridge. Native AOT compatible.</Description>
     <IsAotCompatible>true</IsAotCompatible>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <DebugType>embedded</DebugType>
