@@ -1,9 +1,10 @@
 # Whatsmeow.NET
 
-[![Verify](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/verify.yml)
+[![Release](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/release.yml)
 [![Upstream API watch](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/upstream-api.yml/badge.svg?branch=main)](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/upstream-api.yml)
-[![Release](https://img.shields.io/github/v/release/Stertz/Whatsmeow.NET?include_prereleases&label=release&logo=github)](https://github.com/Stertz/Whatsmeow.NET/releases)
-[![Coverage](https://img.shields.io/badge/coverage-99.7%25-brightgreen?logo=dotnet)](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/verify.yml)
+[![NuGet](https://img.shields.io/nuget/v/Whatsmeow.NET?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Whatsmeow.NET)
+[![GitHub Release](https://img.shields.io/github/v/release/Stertz/Whatsmeow.NET?label=release&logo=github)](https://github.com/Stertz/Whatsmeow.NET/releases)
+[![Coverage](https://img.shields.io/badge/coverage-99.7%25-brightgreen?logo=dotnet)](https://github.com/Stertz/Whatsmeow.NET/actions/workflows/release.yml)
 [![Whatsmeow API](https://img.shields.io/badge/Whatsmeow_API-135%2F136-brightgreen)](https://github.com/Stertz/Whatsmeow.NET/blob/main/docs/compatibility.md)
 [![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://go.dev/)
@@ -40,14 +41,13 @@ The bridge owns the WhatsApp connection and keeps one paired device in a SQLite 
 
 ## Install
 
-The client package is not on NuGet.org yet. Download `Whatsmeow.NET.<version>.nupkg` from the [latest release](https://github.com/Stertz/Whatsmeow.NET/releases), save it in a local folder, and add that folder as a package source:
+Install the managed client from [NuGet.org](https://www.nuget.org/packages/Whatsmeow.NET):
 
 ```sh
-dotnet nuget add source ./packages --name whatsmeow-net
-dotnet add package Whatsmeow.NET --prerelease
+dotnet add package Whatsmeow.NET
 ```
 
-Download the bridge for your platform from the same release: `whatsmeow-bridge-<version>-<os>-<arch>` for Linux, macOS, and Windows on x64 and Arm64. Check the download against `SHA256SUMS.txt`. To build the bridge yourself, install the Go toolchain pinned in [sidecar/go.mod](https://github.com/Stertz/Whatsmeow.NET/blob/main/sidecar/go.mod) and run `go -C sidecar build -o whatsmeow-bridge .`.
+Each [GitHub release](https://github.com/Stertz/Whatsmeow.NET/releases) also attaches `Whatsmeow.NET.<version>.nupkg` along with the bridge for your platform (`whatsmeow-bridge-<version>-<os>-<arch>` for Linux, macOS, and Windows on x64 and Arm64). Check the download against `SHA256SUMS.txt`. To build the bridge yourself, install the Go toolchain pinned in [sidecar/go.mod](https://github.com/Stertz/Whatsmeow.NET/blob/main/sidecar/go.mod) and run `go -C sidecar build -o whatsmeow-bridge .`.
 
 ## Quick start
 
@@ -164,10 +164,9 @@ Run `pwsh -File scripts/Compare-UpstreamApi.ps1` to list the client methods that
 
 ## Releases
 
-1. Move the changes under **Unreleased** in [CHANGELOG.md](https://github.com/Stertz/Whatsmeow.NET/blob/main/CHANGELOG.md) to a `## [X.Y.Z] - YYYY-MM-DD` section.
-2. Push a `vX.Y.Z` tag. A suffix such as `v0.2.0-preview.1` publishes a prerelease.
+Every push to `main` runs the verification suite. When commits since the last stable release include a `feat`, `fix`, `perf`, or breaking change (`!`), the release workflow computes the next SemVer version (`fix`/`perf` raises the patch, `feat` raises the minor, and `!` raises the major, or minor before `1.0`), builds the package, the bridge for six platforms, and the vendored source archive, publishes a GitHub release with checksums, and pushes the package to [NuGet.org](https://www.nuget.org/packages/Whatsmeow.NET).
 
-The release workflow verifies the tag, builds the package, the bridge for six platforms, and the source archive, and publishes a GitHub release with checksums. It publishes to NuGet.org when the `NUGET_USERNAME` variable is set. To enable that, configure [NuGet Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) for `release.yml` and the `nuget` environment, and set `NUGET_USERNAME` to your NuGet.org user name.
+NuGet publishing uses [NuGet Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) for `release.yml` and the `nuget` environment when the `NUGET_USERNAME` repository variable is set.
 
 ## License
 

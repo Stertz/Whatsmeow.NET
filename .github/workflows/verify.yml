@@ -2,16 +2,19 @@ name: Verify
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
   workflow_call:
     inputs:
       package-version:
         type: string
-        default: '0.1.0'
+        default: ''
 
 permissions:
   contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -23,9 +26,15 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     env:
-      PACKAGE_VERSION: ${{ inputs.package-version || '0.1.0' }}
+      PACKAGE_VERSION: ${{ inputs.package-version || '0.0.0-ci' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
+      - name: Verify commit messages
+        if: github.event_name == 'pull_request' && runner.os == 'Linux'
+        shell: bash
+        run: bash scripts/check-commit-messages.sh '${{ github.event.pull_request.base.sha }}' '${{ github.event.pull_request.head.sha }}'
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
@@ -44,7 +53,7 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           dotnet restore Whatsmeow.NET.slnx --locked-mode
-          dotnet build Whatsmeow.NET.slnx -c Release --no-restore --warnaserror -p:ContinuousIntegrationBuild=true
+          dotnet build Whatsmeow.NET.slnx -c Release --no-restore --warnaserror -p:ContinuousIntegrationBuild=true "-p:Version=$env:PACKAGE_VERSION"
       - name: Verify .NET formatting
         run: dotnet format Whatsmeow.NET.slnx --no-restore --verify-no-changes
       - name: Run .NET tests and enforce coverage
